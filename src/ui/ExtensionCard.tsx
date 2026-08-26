@@ -5,6 +5,8 @@ import { extYearsByBirth, simulateExtension } from '../engine/pension/extension'
 import { baseSalaryOf, estimateTeacherPension, gradeAtYear } from '../engine/pension/teacher'
 import { salaryTableFor } from '../rules/salaryTables'
 import { useStore } from '../store/useStore'
+import { retireContext } from './retireContext'
+import { fmt만 } from './fmt'
 
 const RULES = rulesJson as unknown as Rules
 
@@ -22,7 +24,7 @@ const COHORTS = [
 ]
 
 export function ExtensionCard() {
-  const { teacher, birthYear, preset, officialRank, extension, setExtension, setProfile } = useStore()
+  const { teacher, birthYear, preset, officialRank, extension, setExtension, setProfile, retirement, setRetirement, incomeSources, setIncomeSources } = useStore()
   const isPublic = preset === 'teacher' || preset === 'official'
   const SALARY = useMemo(() => (isPublic ? salaryTableFor(preset, officialRank) : null), [isPublic, preset, officialRank])
   const est = useMemo(
@@ -73,6 +75,38 @@ export function ExtensionCard() {
   )
 
   const incomeGapYears = Math.max(est.openAge - currentRetireAge, 0)
+  const retireAgeExt = currentRetireAge + extYears
+
+  // 연장 시나리오를 은퇴 시뮬레이터에 반영: 은퇴 나이·목표 생활비 재동기화(RetirementCard와 동일 방식)·
+  // 공적연금 명목 환산·재고용 수입원. 재고용 지급정지는 시뮬레이터가 자체 반영(retirement.ts)하므로 세전 그대로 넘긴다
+  const applyToSimulator = () => {
+    const yearsToRetire = Math.max(birthYear + retireAgeExt - new Date().getFullYear(), 0)
+    const f = Math.pow(1 + retirement.inflation / 100, yearsToRetire)
+    const { inflFactor } = retireContext(birthYear, retirement) // 기존 startAge 기준 — 현재가 목표 역산용
+    const targetToday = retirement.targetMonthlyToday ?? Math.round(retirement.targetMonthly / inflFactor)
+    setRetirement({
+      startAge: retireAgeExt,
+      targetMonthly: Math.round(targetToday * f),
+      inflFactorToRetire: +f.toFixed(4),
+      publicMonthly: Math.round((r.pensionExtMonthly / 10000) * f),
+      publicStartAge: r.pensionStartExt,
+    })
+    const rest = incomeSources.filter((s) => s.id !== 'ext-rehire')
+    if (extension.rehireMonths > 0) {
+      // 연 단위 시뮬레이터라 개월수는 1년차 월액으로 환산해 총액을 보존 (12개월 초과분은 연수로 확장)
+      const years = Math.max(Math.ceil(extension.rehireMonths / 12), 1)
+      rest.push({
+        id: 'ext-rehire',
+        label: '정년연장 재고용',
+        kind: 'work',
+        monthlyAmount: Math.round((extension.rehireMonthly / 10000) * (extension.rehireMonths / (12 * years))),
+        startAge: retireAgeExt,
+        endAge: retireAgeExt + years - 1,
+        inflationLinked: false,
+      })
+    }
+    setIncomeSources(rest)
+  }
 
   return (
     <div className="card">
@@ -180,6 +214,17 @@ export function ExtensionCard() {
               : '재고용 선택 안 함'}
           </div>
         </div>
+      </div>
+
+      <div className="controls" style={{ marginBottom: 12 }}>
+        <button className="primary" onClick={applyToSimulator}>
+          은퇴 시뮬레이터에 반영 — 은퇴 {retireAgeExt}세 · 공적연금 명목 {fmt만((r.pensionExtMonthly / 10000) * Math.pow(1 + retirement.inflation / 100, Math.max(birthYear + retireAgeExt - new Date().getFullYear(), 0)))}/월 ({r.pensionStartExt}세~)
+          {extension.rehireMonths > 0 ? ' · 재고용은 추가 수입원으로' : ''}
+        </button>
+        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+          은퇴 나이·목표 생활비·공적연금·재고용 수입원("정년연장 재고용")을 한 번에 바꿉니다. 원복은 교사 프리셋의
+          반영 버튼을 다시 누르고 은퇴 나이를 되돌리면 됩니다.
+        </span>
       </div>
 
       <div className="note">
