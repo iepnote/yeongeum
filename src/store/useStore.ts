@@ -35,6 +35,7 @@ interface AppState {
   spouse: SpouseState // 부부 모드 (F-1.3)
   mutualAid: MutualAidState // 교직원 공제회 (전용 탭)
   mutualAidAsOf: string
+  extension: ExtensionState // 정년연장 시나리오 (검토안, M7)
   setAssets: (a: AssetMix[]) => void
   resetAssets: () => void
   setSim: (p: Partial<Pick<AppState, 'init' | 'monthly' | 'years'>>) => void
@@ -49,6 +50,7 @@ interface AppState {
   setNps: (p: Partial<AppState['nps']>) => void
   setSpouse: (p: Partial<SpouseState>) => void
   setMutualAid: (p: Partial<MutualAidState>) => void
+  setExtension: (p: Partial<ExtensionState>) => void
   saveScenario: (name: string) => void
   loadScenario: (id: string) => void
   deleteScenario: (id: string) => void
@@ -62,6 +64,17 @@ export interface MutualAidState {
   accrualRatePct: number // 적립 급여율 (연 %, 변동) — 연장 구간 계산용
   payoutYears: number // 분할급여 수령 기간 (년)
   payoutRatePct: number // 분할급여율 (연 %, 변동)
+}
+
+// 정년연장 검토안 시나리오 입력 — 금액은 원/월, 0 = 엔진 자동값 사용
+export interface ExtensionState {
+  wagePct: number // 연장 기간 지급률 (검토안 약 70)
+  accrue: boolean // 연장 기간 연금 재직 산입 가정 (검토안 미명시)
+  rehireMonths: number // 재고용 개월 (0 = 선택 안 함)
+  rehireMonthly: number // 재고용 월급여 (원, 검토안 최저임금 수준 ≈ 200만)
+  horizonAge: number // 누적 비교 종료 나이
+  wageOverride: number // 직전 세전 월소득 수동값 (원, 0 = 자동)
+  pensionOverride: number // 예상 연금월액 수동값 (원, 0 = 자동)
 }
 
 export interface SpouseState {
@@ -132,6 +145,8 @@ export const useStore = create<AppState>()(
       mutualAid: { queriedTotal: 0, queriedBaseDate: '', monthlyContribution: 30, accrualRatePct: 4.95, payoutYears: 10, payoutRatePct: 3.8 },
       mutualAidAsOf: AS_OF_SEED,
       setMutualAid: (p) => set((s) => ({ mutualAid: { ...s.mutualAid, ...p }, mutualAidAsOf: now() })),
+      extension: { wagePct: 70, accrue: true, rehireMonths: 12, rehireMonthly: 2_000_000, horizonAge: 85, wageOverride: 0, pensionOverride: 0 },
+      setExtension: (p) => set((s) => ({ extension: { ...s.extension, ...p } })),
       saveScenario: (name) =>
         set((s) => ({
           scenarios: [
@@ -197,6 +212,7 @@ export function exportJSON(): string {
         spouse: s.spouse,
         mutualAid: s.mutualAid,
         mutualAidAsOf: s.mutualAidAsOf,
+        extension: s.extension,
       },
     },
     null,

@@ -17,10 +17,11 @@ import { MutualAidCard } from './ui/MutualAidCard'
 import { TaxGuideCard } from './ui/TaxGuideCard'
 import { OpinionCard } from './ui/OpinionCard'
 import { AccountGuideCard } from './ui/AccountGuideCard'
+import { ExtensionCard } from './ui/ExtensionCard'
 
 const MAIN_TABS = ['요약', '사적연금', '은퇴 설계', '진단 리포트', '종합 의견', '분리과세 가이드', '계좌 알아보기'] as const
 const SUB_TABS = ['자산 구성', '시뮬레이션 · 스트레스', '보유 현황'] as const
-const RETIRE_SUB_TABS = ['프리셋 설정', '교직원 공제회', '추가 수입원', '시뮬레이터'] as const
+const RETIRE_SUB_TABS = ['프리셋 설정', '교직원 공제회', '추가 수입원', '정년연장', '시뮬레이터'] as const
 
 // 테마 (백로그 5): 자동(OS) → 다크 → 라이트 순환, localStorage 유지
 const THEME_KEY = 'pension-compass-theme'
@@ -71,7 +72,7 @@ export default function App() {
         <div className="topbar">
           <div>
             <h1>
-              연금나침반 <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>v0.4 (M6)</span>
+              연금나침반 <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>v0.5 (M7)</span>
               <span className="badge">룰 기준연도 {rules.year}</span>
             </h1>
             <div className="sub">
@@ -143,7 +144,8 @@ export default function App() {
             )}
             {retireSubTab === 1 && <MutualAidCard />}
             {retireSubTab === 2 && <IncomeSourcesCard />}
-            {retireSubTab === 3 && <RetirementCard />}
+            {retireSubTab === 3 && <ExtensionCard />}
+            {retireSubTab === 4 && <RetirementCard />}
           </>
         )}
 
