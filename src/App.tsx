@@ -72,7 +72,7 @@ export default function App() {
         <div className="topbar">
           <div>
             <h1>
-              연금나침반 <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>v0.6 (M7)</span>
+              연금나침반 <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>v0.7 (M7)</span>
               <span className="badge">룰 기준연도 {rules.year}</span>
             </h1>
             <div className="sub">

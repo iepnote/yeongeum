@@ -79,6 +79,14 @@ export function OnboardingWizard() {
       <div className="card" style={{ width: 420, maxWidth: '92vw' }}>
         <h1 style={{ marginBottom: 2 }}>연금나침반 시작하기</h1>
         <div className="sub">4단계로 첫 시나리오를 만듭니다 (약 1분)</div>
+        {/* 면책 — 모든 단계에서 항상 표시 */}
+        <div className="note" style={{ borderLeft: '3px solid var(--crit)', paddingLeft: 10, margin: '10px 0 4px' }}>
+          <b>⚠️ 사용 전 확인.</b> 이 앱의 모든 수치는 가정에 따른 <b>근사치</b>입니다. 실제 연금액은
+          공무원연금공단·국민연금공단 조회값이 우선하고, 세법·연금 제도는 기준연도 이후 바뀔 수 있으며,
+          정년연장 등 확정 전 제도는 검토안 수준입니다. 투자자문·세무대리가 아니므로 명예퇴직·인출 등 실제
+          재정 결정은 반드시 공단 조회와 전문가 상담을 거쳐 주세요. 입력값은 이 기기(localStorage)에만
+          저장되고 어디로도 전송되지 않습니다.
+        </div>
         {steps[step]}
         <div className="controls" style={{ marginTop: 16, justifyContent: 'space-between' }}>
           <button onClick={() => finish(false)}>건너뛰기 (기존 사용자)</button>
