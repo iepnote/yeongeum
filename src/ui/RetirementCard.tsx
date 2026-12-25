@@ -247,13 +247,13 @@ export function RetirementCard() {
       <div className="controls" style={{ marginTop: 14 }}>
         <details style={{width:'100%'}}>
           <summary>나이별 남은 자산과 부족액 보기</summary>
-          <p className="note">연말 기준 · 단위 만원 · <span className="sw" style={{ background: 'var(--s1)' }} />사적연금 <span className="sw" style={{ background: 'var(--good)', marginLeft: 8 }} />비상자금</p>
+          <p className="note">연말 기준 · 단위 만원 · <span className="sw" style={{ background: 'var(--s2)' }} />사적연금 <span className="sw" style={{ background: 'var(--s4)', marginLeft: 8 }} />비상자금</p>
           <div style={{overflowX:'auto'}}><table style={{minWidth:480}}>
             <thead><tr><th>나이</th><th>잔액 추이</th><th>사적연금</th><th>비상자금</th><th>월 부족액</th></tr></thead>
             <tbody>{rows.map(row=><tr key={row.age}><td>{row.age}세</td><td style={{width:'35%'}}>
               <div className="allocbar" style={{height:10,margin:0}}>
-                <div style={{minWidth:0,width:100*row.potBalance/peak+'%',background:'var(--s1)'}}/>
-                <div style={{minWidth:0,width:100*row.reserveBalance/peak+'%',background:'var(--good)'}}/>
+                <div style={{minWidth:0,width:100*row.potBalance/peak+'%',background:'var(--s2)'}}/>
+                <div style={{minWidth:0,width:100*row.reserveBalance/peak+'%',background:'var(--s4)'}}/>
               </div></td><td className="num">{Math.round(row.potBalance).toLocaleString()}</td><td className="num">{Math.round(row.reserveBalance).toLocaleString()}</td>
               <td className="num">{Math.max(0,row.tgt-sum(row)).toFixed(1)}</td></tr>)}</tbody>
           </table></div></details>

@@ -109,11 +109,12 @@ export function ExtensionCard() {
       <h2>
         정년연장 시나리오 — 연장하면 얼마나 이득일까
         <span className="hint">
-          검토안 · <b>법제화 전 미확정</b>
+          검토안 · <b>법제화 전 미확정</b> · 세전 · 현재가치
         </span>
       </h2>
 
       <div className="note" style={{ marginBottom: 4 }}>
+        출생연도별 연장:{' '}
         {COHORTS.map((c) => (
           <span key={c.label} style={birthYear >= c.from && birthYear <= c.to ? { color: 'var(--good)', fontWeight: 700 } : undefined}>
             {c.label} +{c.years}년{c.years < 5 ? ' · ' : ''}

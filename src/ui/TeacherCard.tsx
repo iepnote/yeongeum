@@ -66,7 +66,7 @@ export function TeacherCard() {
           />
         </div>
         <div className="ctl">
-          <label>일반기여금 (원/월, 명세서 — 선택)</label>
+          <label>일반기여금 (원/월 · 선택)</label>
           <input
             type="number" step={10000} min={0} style={{ width: 110 }} placeholder="미입력"
             value={teacher.monthlyContribution || ''}
@@ -76,7 +76,7 @@ export function TeacherCard() {
       </div>
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
-          <label>공단 조회값 기준 (보정 — 선택)</label>
+          <label>공단 조회값 기준 (선택)</label>
           <select
             value={cal?.basis ?? 'current'}
             onChange={(e) => patchCal({ basis: e.target.value as 'current' | 'at-retirement' })}
@@ -170,8 +170,8 @@ export function TeacherCard() {
           {fmt만((est.pensionMonthly / 10000) * estFactor)}/월 ({est.openAge}세~)
         </button>
         {existingNps && (
-          <span style={{ fontSize: 12.5, color: 'var(--good)' }}>
-            ✓ 국민연금 {fmt만(existingNps.monthlyAmount)}/월 병행 반영 중 ({existingNps.startAge}세~) — "추가 수입원" 탭에서 관리
+          <span className="badge" style={{ marginLeft: 0, color: 'var(--good)' }}>
+            국민연금 병행 반영 중 · {fmt만(existingNps.monthlyAmount)}/월 ({existingNps.startAge}세~)
           </span>
         )}
       </div>
@@ -180,6 +180,8 @@ export function TeacherCard() {
         <ul>
           <li>봉급표 {SALARY.year}{isOfficial ? ' (별표 3)' : ''} 기준이며, 재직기간별 지급률은 근사입니다. 모든 값은 직접 고칠 수 있습니다.</li>
           <li>일반적인 단독 재직을 가정합니다.</li>
+          <li>급여명세서의 일반기여금을 넣으면 수당계수를 역산하고, 공단 조회값을 넣으면 추정을 보정합니다. 둘 다 선택 사항입니다.</li>
+          <li>병행 반영 중인 국민연금은 "추가 수입원" 탭에서 관리합니다.</li>
           <li>지급률은 2009년 이전 1.7%(보수 이력이 없어 대용), 2010~2015년 1.9%, 이후는 연도별 지급률을 적용합니다.</li>
           <li>현재 봉급표로 과거 소득을 근사하며, 소득재분배·특례·합산 이력은 제외합니다.</li>
           <li>법정 개시보다 일찍 받으면 1년에 5%씩, 최대 25% 감액됩니다. 공무원연금에 연기(늦춰 받기) 제도는 없습니다.</li>

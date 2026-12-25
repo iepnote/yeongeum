@@ -93,15 +93,13 @@ export function IncomeSourcesCard() {
             setNpsAmount(0)
           }}
         >
-          + 국민연금 {existingNps ? '갱신' : '추가'} — {npsAge}세 개시 시점 수령액{' '}
-          {npsAmount > 0
-            ? fmt만(npsBasis === 'at-open' ? npsAmount : npsAmount * nowFactor * Math.pow(1 + retirement.inflation / 100, Math.max(npsAge - retirement.startAge, 0)))
-            : '—'}
-          /월 기준
+          + 국민연금 {existingNps ? '갱신' : '추가'}
+          {npsAmount > 0 &&
+            ` · ${npsAge}세부터 ${fmt만(npsBasis === 'at-open' ? npsAmount : npsAmount * nowFactor * Math.pow(1 + retirement.inflation / 100, Math.max(npsAge - retirement.startAge, 0)))}/월`}
         </button>
         {existingNps && (
-          <span style={{ fontSize: 12.5, color: 'var(--good)' }}>
-            ✓ 국민연금 {fmt만(existingNps.monthlyAmount)}/월 반영 중 ({existingNps.startAge}세~)
+          <span className="badge" style={{ marginLeft: 0, color: 'var(--good)' }}>
+            국민연금 반영 중 · {fmt만(existingNps.monthlyAmount)}/월 ({existingNps.startAge}세~)
           </span>
         )}
       </div>
@@ -141,6 +139,7 @@ export function IncomeSourcesCard() {
             <a href="https://www.hf.go.kr" target="_blank" rel="noreferrer">주택금융공사(hf.go.kr)</a> 조회값을 우선하세요.
           </li>
           <li>부부 가구는 나이가 적은 쪽(연소자) 기준입니다.</li>
+          <li>국민연금 추가 버튼의 금액은 개시 시점 수령액 기준입니다.</li>
           <li>"주택연금에 반영"을 누르면 아래 표에 추가되고, 표에서 수정·삭제할 수 있습니다.</li>
         </ul>
       </details>
