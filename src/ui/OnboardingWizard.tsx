@@ -25,14 +25,14 @@ export function OnboardingWizard() {
   const field=(key:string,label:string,placeholder='0')=><label className="field">{label}
     <input type="number" min="0" step="any" placeholder={placeholder} value={v[key]??''}
       onChange={e=>{const value=e.target.value; V(prev=>({...prev,[key]:value}))}}/></label>
-  const finish=(demo:boolean)=>{
+  const demoPlan=()=>{
+    const base=useStore.getInitialState()
+    const sample={...base, onboarded:true, retirement:{...base.retirement,demo:true,retireDate:base.teacher.retireDate,birthDate:'1970-01-01'}}
+    useStore.setState({...sample,...derive(sample)})
+  }
+  const build=()=>{
     const base=useStore.getInitialState()
     const stamp=now()
-    if(demo){
-      const sample={...base, onboarded:true, retirement:{...base.retirement,demo:true,retireDate:base.teacher.retireDate,birthDate:'1970-01-01'}}
-      useStore.setState({...sample,...derive(sample)})
-      return
-    }
     const cfg={...base, onboarded:true, birthYear:year,preset:job,
       spouse:{...base.spouse,enabled:couple},propertyTaxBase:0,housePrice:house?amount('home'):0,
       nps:{firstYear:Math.max(1988,year+23),avgIncomeMonthly:0,joinYears:0},
@@ -43,7 +43,13 @@ export function OnboardingWizard() {
       retirement:{...base.retirement,birthDate:birth,retireDate:date,targetMonthlyToday:amount('goal'),
         publicToday:amount('public'),publicStartAge:amount('open')||open,linked:true,publicMode:'manual' as const,
         privateAnnual:amount('annual'),reservePool:amount('pool'),demo:false}}
-    useStore.setState({...cfg,...derive(cfg)})
+    return {...cfg,...derive(cfg)}
+  }
+  // 인출 계획 제안값: 퇴직 시 예상 잔액을 수령 햇수로 나눈 금액, 저율 과세 한도 이내. 칸에 보이게 채워 사용자가 고칠 수 있다
+  const suggestAnnual=()=>{
+    const r=build().retirement
+    const years=r.endAge-Math.max(rules.pensionOpenAge.privatePensionEarliest,r.startAge)+1
+    return Math.min(rules.tax.privatePension.annualLimit/10000,Math.floor(r.potInitial/Math.max(1,years)/10)*10)
   }
   const steps=['기본 정보','연금','자산과 저축','생활비']
   return <div className="veil"><form className="card wizard" role="dialog" aria-modal="true" aria-label="시작 설정"
@@ -54,8 +60,9 @@ export function OnboardingWizard() {
       if(amount('grade')>40 || !Number.isInteger(amount('grade')))return alert('호봉은 1~40 사이의 정수로 입력해 주세요.')
       if(amount('open') && (amount('open')<40||amount('open')>100||!Number.isInteger(amount('open'))))return alert('개시 나이를 40~100세 정수로 입력해 주세요.')
       if(step===3 && !amount('goal'))return alert('목표 생활비를 입력해 주세요.')
+      if(step===2 && v.annual===undefined){const n=suggestAnnual(); if(n>0)V(prev=>({...prev,annual:String(n)}))}
       if(step<3)next(step+1)
-      else finish(false)
+      else useStore.setState(build())
     }}>
     {useStore.getState().retirement.birthDate && <button type="button" onClick={()=>useStore.getState().setProfile({onboarded:true})}>← 기존 계획으로 돌아가기</button>}
     <div className="eyebrow">연금나침반　/　{step+1} of 4</div>
@@ -84,10 +91,10 @@ export function OnboardingWizard() {
     </>}
     {step===3&&<>
       {field('goal','현재 기준 월 목표 생활비','필수')}{field('annual','퇴직 후 연간 사적연금 인출 계획 · 세전')}
-      <p className="note">초기 투자 가정은 예시 배분을 사용합니다. 내 자산에서 조정하세요. 비상자금 소진 후 개시한 사적연금에서 추가 인출하는 설정을 변경할 수 있습니다.</p>
+      <p className="note">인출 계획에는 퇴직 시 예상 잔액을 {rules.pensionOpenAge.privatePensionEarliest}세 이후 수령 햇수로 나눈 제안값을 넣었어요(연 {(rules.tax.privatePension.annualLimit/10000).toLocaleString('ko-KR')}만 원 이내). 바꾸거나 비울 수 있습니다. 초기 투자 가정은 예시 배분을 사용합니다. 내 자산에서 조정하세요. 비상자금 소진 후 개시한 사적연금에서 추가 인출하는 설정을 변경할 수 있습니다.</p>
     </>}
     <div className="actions">
-      {step===0?<button type="button" onClick={()=>finish(true)}>예시로 둘러보기</button>:<button type="button" onClick={()=>next(step-1)}>이전</button>}
+      {step===0?<button type="button" onClick={demoPlan}>예시로 둘러보기</button>:<button type="button" onClick={()=>next(step-1)}>이전</button>}
       <button className="primary">{step===3?'내 계획 보기':'다음'}</button>
     </div>
     {step===0&&<details><summary>저장한 백업으로 시작하기</summary>

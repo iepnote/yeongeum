@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import rulesJson from '../rules/rules-2026.json'
 import type { Rules } from '../engine/types'
 import { summarizeHoldings } from '../engine/pension/holdings'
+import { normWeights } from '../engine/simulate/montecarlo'
 import { retentionProbability, simulateRetirement } from '../engine/pension/retirement'
 import { estimateTeacherPension } from '../engine/pension/teacher'
 import { diagnose } from '../engine/report/diagnostics'
@@ -13,7 +14,7 @@ const RULES = rulesJson as unknown as Rules
 
 // 요약 홈 — 애플식 풀블리드 타일 스택 (light ↔ dark 교차, 색 전환이 곧 구분선)
 export function HomeCard({ goTab }: { goTab: (tab: number) => void }) {
-  const { holdings, retirement, incomeSources, teacher, financialIncomeAnnual, propertyTaxBase, housePrice, preset, officialRank } = useStore()
+  const { assets, holdings, retirement, incomeSources, teacher, financialIncomeAnnual, propertyTaxBase, housePrice, preset, officialRank } = useStore()
 
   const s = useMemo(() => summarizeHoldings(holdings, RULES), [holdings])
   const result = useMemo(() => simulateRetirement(retirement, RULES, incomeSources), [retirement, incomeSources])
@@ -41,6 +42,10 @@ export function HomeCard({ goTab }: { goTab: (tab: number) => void }) {
     ['주택연금·공제회·기타',other],['비상자금 사용',a.poolDraw],['사적연금 추가 인출',a.extraDraw],['충당 후 부족액',gap]]
   const hasGap = result.uncoveredAge !== null
   const start = retirement.publicStartAge ?? RULES.pensionOpenAge.publicPension
+  // 퇴직과 공적연금 개시 사이에 공백이 있으면 개시 후 충당률도 함께 보여 준다
+  const b = start > a.age ? result.rows.find(row => row.age === start) : undefined
+  const pctAfter = b && b.tgt ? (b.pub + b.extraPublic + b.priv - b.extraDraw + b.hpm + b.mutualAid + b.extra) / b.tgt * 100 : 0
+  const mu = normWeights(assets).reduce((v, w, i) => v + w * assets[i].mu, 0)
   return <main className="dashboard">
     <div className="dashHead"><div><div className="eyebrow">나의 은퇴 계획</div>
       <h1>{retirement.retireDate?.slice(0,4)}년, 만 {a.age}세에 은퇴하면</h1></div>
@@ -52,6 +57,7 @@ export function HomeCard({ goTab }: { goTab: (tab: number) => void }) {
         <p>월 목표 {money(a.tgt)}　·　{a.tgt ? pct.toFixed(1)+'% 충당':'목표 미입력'}</p>
         <div className="meter"><div style={{width:Math.min(100,pct)+'%'}}/></div>
         <p>{need>0.005?'매월 '+money(need)+' 추가 필요':'계획한 재원으로 첫해 목표 충당'}</p>
+        {b && <p>공적연금이 시작되는 {start}세에는 목표의 {pctAfter.toFixed(1)}% 확보</p>}
         <small>퇴직 시점 금액 · 정기 인출 포함 · 공적연금 세금과 건강보험료 차감 전</small>
       </article>
       <article className="card breakdown"><h2>첫해 생활비 구성 <small>월 기준</small></h2>
@@ -61,7 +67,7 @@ export function HomeCard({ goTab }: { goTab: (tab: number) => void }) {
     </section>
     <div className="quick">
       <button onClick={()=>goTab(1)}>현재 연금계좌<b>{fmt만(s.tot)} 원</b><small>연금저축 + IRP ↗</small></button>
-      <button onClick={()=>goTab(2)}>퇴직 시 사적연금<b>{fmt만(retirement.potInitial)} 원</b><small>{retirement.linked?'투자 예상 중앙값':'직접 입력'} ↗</small></button>
+      <button onClick={()=>goTab(2)}>퇴직 시 사적연금<b>{fmt만(retirement.potInitial)} 원</b><small>{retirement.linked?'투자 예상 중앙값 · 연 '+mu.toFixed(1)+'% 가정':'직접 입력'} ↗</small></button>
       <button onClick={()=>goTab(2)}>공적연금 시작<b>{retirement.publicMonthly?start+'세':'금액 미입력'}</b><small>퇴직 기준 월 {money(retirement.publicMonthly)} ↗</small></button>
     </div>
     <section className="card">

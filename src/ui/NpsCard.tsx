@@ -58,7 +58,12 @@ export function NpsCard() {
         </div>
       </div>
       <div className="controls">
-        <button className="primary" disabled={pensionMan <= 0} onClick={() => setRetirement({ publicMode:'nps',publicStartAge:est.openAge })}>
+        <button className="primary" disabled={pensionMan <= 0} onClick={() => {
+          const mine = retirement.publicToday ?? 0
+          if (retirement.publicMode !== 'nps' && mine > 0 && Math.abs(mine - pensionMan) >= 0.5 &&
+            !confirm(`직접 입력한 공적연금 월 ${fmt만(mine)} 원(현재 가치)을 이 화면의 추정치 ${fmt만(pensionMan)} 원으로 바꿉니다. 계속할까요?`)) return
+          setRetirement({ publicMode:'nps',publicStartAge:est.openAge })
+        }}>
           {retirement.publicMode==='nps'?'자동 연결 중':'은퇴 계획에 연결'} — 현재가치 {fmt만(pensionMan)} → 은퇴년({retireYear}) 명목 {fmt만(pensionMan * inflFactor)}/월
         </button>
       </div>

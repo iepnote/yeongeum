@@ -7,6 +7,7 @@ import { AS_OF_SEED, DEFAULT_ASSETS, DEFAULT_RETIREMENT, DEFAULT_TEACHER, HOLD_N
 import { mergeHoldingsByAccount } from '../engine/pension/holdings'
 
 export const now = () => new Date().toISOString()
+export const LEGACY_BACKUP_KEY = 'pension-compass-v0-backup'
 
 interface AppState {
   assets: AssetMix[]
@@ -98,7 +99,7 @@ export interface SavedScenario {
 function update(s: AppState, patch: Partial<AppState>) {
   return { ...patch, ...derive({...s,...patch}) }
 }
-function restore(s: AppState, data: Partial<AppState>) {
+export function restore(s: AppState, data: Partial<AppState>) {
   const r = {...s.retirement,...data.retirement}
   if (!data.retirement?.birthDate) {
     r.legacy = true
@@ -217,8 +218,12 @@ export const useStore = create<AppState>()(
         }),
       deleteScenario: (id) => set((s) => ({ scenarios: s.scenarios.filter((x) => x.id !== id) })),
     }),
-    { name: 'pension-compass-v1', merge: (saved, current) =>
-      saved ? restore(current,saved as Partial<AppState>) : current },
+    { name: 'pension-compass-v1', merge: (saved, current) => {
+      // 이전 버전 저장분을 처음 변환할 때 원본을 따로 보관해 되돌릴 수 있게 한다
+      if (saved && !(saved as Partial<AppState>).retirement?.birthDate && !localStorage.getItem(LEGACY_BACKUP_KEY))
+        localStorage.setItem(LEGACY_BACKUP_KEY, localStorage.getItem('pension-compass-v1') ?? '')
+      return saved ? restore(current,saved as Partial<AppState>) : current
+    } },
   ),
 )
 

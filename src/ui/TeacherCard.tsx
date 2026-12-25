@@ -162,9 +162,13 @@ export function TeacherCard() {
       <div className="controls">
         <button
           className="primary"
-          onClick={() =>
+          onClick={() => {
+            // 직접 입력한 공단 조회액이 봉급표 추정치로 말없이 바뀌지 않게 확인받는다
+            const mine = retirement.publicToday ?? 0
+            if (retirement.publicMode !== 'teacher' && mine > 0 && Math.abs(mine - est.pensionMonthly / 10000) >= 0.5 &&
+              !confirm(`직접 입력한 공적연금 월 ${fmt만(mine)} 원(현재 가치)을 이 화면의 추정치 ${fmt만(est.pensionMonthly / 10000)} 원으로 바꿉니다. 계속할까요?`)) return
             setRetirement({ publicMode:'teacher', publicStartAge: est.openAge })
-          }
+          }}
         >
           {retirement.publicMode==='teacher'?'자동 연결 중':'은퇴 계획에 연결'} — 현재가치 {fmt만(est.pensionMonthly / 10000)} → 은퇴년({retireYear}) 명목{' '}
           {fmt만((est.pensionMonthly / 10000) * inflFactor)}/월 ({est.openAge}세~)

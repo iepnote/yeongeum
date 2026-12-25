@@ -80,8 +80,8 @@ export function AllocationCard() {
                 <td className="num">{fmt만(init * wn[i])}</td>
                 <td>
                   <button
-                    title="삭제" style={{ padding: '4px 9px' }} disabled={assets.length <= 1}
-                    disabled={assets.length===1} onClick={() => setAssets(assets.filter((_, j) => j !== i))}
+                    title="삭제" style={{ padding: '4px 9px' }}
+                    disabled={assets.length <= 1} onClick={() => setAssets(assets.filter((_, j) => j !== i))}
                   >
                     ✕
                   </button>
