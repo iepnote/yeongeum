@@ -12,12 +12,12 @@ import { Verdict } from './Verdict'
 const RULES = rulesJson as unknown as Rules
 
 // 제목만 보이는 목록 — 누르면 본문이 펼쳐진다 (컴포넌트를 바깥에 두어 다시 그려도 펼침 상태가 유지됨)
-function AdviceRows({ title, items }: { title: string; items: Advice[] }) {
+function AdviceRows({ icon, title, items }: { icon: string; title: string; items: Advice[] }) {
   if (items.length === 0) return null
   return (
     <section className="group">
       <h3>
-        {title} <span>{items.length}</span>
+        <i aria-hidden="true">{icon}</i> {title} <span>{items.length}</span>
       </h3>
       <div className="rows">
         {items.map((a) => (
@@ -82,7 +82,7 @@ export function OpinionCard() {
       {actions.length > 0 && (
         <section className="group">
           <h3>
-            이렇게 바꿔보세요 <span>{actions.length}</span>
+            <i aria-hidden="true">💡</i> 이렇게 바꿔보세요 <span>{actions.length}</span>
           </h3>
           <div className="advice">
             {actions.map((a, i) => (
@@ -106,8 +106,8 @@ export function OpinionCard() {
           </div>
         </section>
       )}
-      <AdviceRows title="잘 되어 있어요" items={goods} />
-      <AdviceRows title="알아두세요" items={infos} />
+      <AdviceRows icon="✅" title="잘 되어 있어요" items={goods} />
+      <AdviceRows icon="📌" title="알아두세요" items={infos} />
       <div className="note">
         정보 제공용이며 투자자문이 아닙니다. 각 제안은 해당 가정만 바꾼 시뮬레이션을 돌려 현재 설정과 비교한 결과입니다. 실행 전
         공단·공제회 확인과 전문가 상담을 권하며, 자산 배분 변경은 원칙 문서 개정 절차(연 1회 리밸런싱일)를 따르는 것이 좋습니다.

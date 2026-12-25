@@ -246,6 +246,7 @@ small,.note,.sub{color:var(--muted);font-size:13px}
 .group{margin-bottom:18px;min-width:0}
 .group>h3{font-size:15px;font-weight:700;margin:0 4px 8px}
 .group>h3 span{color:var(--muted);font-weight:600}
+.group>h3 i{font-style:normal}
 .rows{border:1px solid var(--border);border-radius:18px;background:var(--surface);overflow:hidden}
 .rows>*+*{border-top:1px solid var(--border)}
 .rows .empty{padding:16px;color:var(--muted);font-size:14px}
