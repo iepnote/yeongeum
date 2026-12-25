@@ -101,6 +101,8 @@ function update(s: AppState, patch: Partial<AppState>) {
 }
 export function restore(s: AppState, data: Partial<AppState>) {
   const r = {...s.retirement,...data.retirement}
+  // 가져온 계획의 기준연도는 그 계획 것만 쓴다 (없으면 derive가 그 계획의 마지막 수정 연도로 정함)
+  if (data.retirement) r.baseYear = data.retirement.baseYear
   if (!data.retirement?.birthDate) {
     r.legacy = true
     r.linked = false
@@ -208,7 +210,7 @@ export const useStore = create<AppState>()(
           const sc = s.scenarios.find((x) => x.id === id)
           if (!sc) return {}
           return update(s,{
-            retirement: {...structuredClone(sc.retirement),linked:false,publicMode:'manual'},
+            retirement: {...structuredClone(sc.retirement),linked:false,publicMode:'manual',baseYear:sc.retirement.baseYear ?? (+String(sc.savedAt ?? '').slice(0,4) || undefined)},
             teacher: {...s.teacher,retireDate:sc.retirement.retireDate??s.teacher.retireDate},
             birthYear: Number(sc.retirement.birthDate?.slice(0,4)) || s.birthYear,
             incomeSources: structuredClone(sc.incomeSources),

@@ -35,6 +35,14 @@ export function RetirementCard() {
   const {retireYear,inflFactor} = retireContext(birthYear,retirement)
   const targetToday = retirement.targetMonthlyToday ?? Math.round(retirement.targetMonthly / inflFactor)
   const setTargetToday = (v:number,inflation=retirement.inflation) => setRetirement({targetMonthlyToday:v,inflation})
+  // '현재 기준' 금액은 기준연도 가치로 고정된다. 해가 지나면 사용자가 올해 가치로 옮길 수 있다 (퇴직 시점 금액은 그대로)
+  const thisYear = new Date().getFullYear()
+  const baseYear = retirement.baseYear ?? thisYear
+  const rebase = () => {
+    const k = Math.pow(1 + retirement.inflation / 100, thisYear - baseYear)
+    const linkedPublic = retirement.publicMode === 'teacher' || retirement.publicMode === 'nps'
+    setRetirement({baseYear:thisYear,targetMonthlyToday:+(targetToday*k).toFixed(2),...(linkedPublic?{}:{publicToday:+((retirement.publicToday??0)*k).toFixed(2)})})
+  }
   function editDates(birthDate:string,retireDate:string,el:HTMLInputElement,prev:string) {
     if(birthDate===retirement.birthDate && retireDate===retirement.retireDate)return
     const age=ageAt(birthDate,retireDate)
@@ -83,7 +91,7 @@ export function RetirementCard() {
           <input aria-label="퇴직 예정일" type="date" key={retirement.retireDate} defaultValue={retirement.retireDate} onBlur={e=>editDates(retirement.birthDate??'',e.target.value,e.target,retirement.retireDate??'')}/>
         </div>
         <div className="ctl">
-          <label>목표 생활비 (만/월, 현재 기준)</label>
+          <label>목표 생활비 (만/월, {baseYear}년 가치)</label>
           <input type="number" step={10} value={targetToday} onChange={(e) => setTargetToday(+e.target.value)} />
         </div>
         <div className="ctl">
@@ -93,7 +101,7 @@ export function RetirementCard() {
           </div>
         </div>
         <div className="ctl">
-          <label>월 공적연금 · 현재 만원</label>
+          <label>월 공적연금 · {baseYear}년 가치 만원</label>
           <input type="number" step="any" value={+(retirement.publicToday??0).toFixed(2)} onChange={e=>setRetirement({publicMode:'manual',publicToday:+e.target.value})}/>
         </div>
         <div className="ctl">
@@ -102,6 +110,8 @@ export function RetirementCard() {
         </div>
       </div>
       <p className="note">공적연금 {retirement.publicMode==='teacher'?'공무원연금 연결':retirement.publicMode==='nps'?'국민연금 연결':'직접 입력'} · 금액 또는 개시 나이를 직접 수정하면 연결이 해제됩니다. 연 단위 모델로 첫해도 12개월을 가정합니다.</p>
+      {baseYear < thisYear && <div className="notice"><span>목표 생활비와 공적연금은 {baseYear}년 가치로 입력된 금액입니다.</span>
+        <button onClick={rebase}>{thisYear}년 가치로 환산</button></div>}
       <div className="notice">
         <label><input type="checkbox" checked={!!retirement.linked} onChange={e=>setRetirement({linked:e.target.checked})}/> 내 자산과 자동 연결</label>
         <span>퇴직 시 사적연금 {fmt만(retirement.potInitial)} 원 · {retirement.linked?'예상 중앙값':'직접 입력'}</span>
@@ -193,7 +203,7 @@ export function RetirementCard() {
           </span>
         )}
       </div>
-      <div className="notice"><span>현재 구매력으로 {retirement.endAge}세까지 충당 가능한 월 생활비</span>
+      <div className="notice"><span>{baseYear}년 구매력으로 {retirement.endAge}세까지 충당 가능한 월 생활비</span>
         <b>{(Math.floor(affordable*10)/10).toLocaleString('ko-KR')}만 원</b>
         <small>고정 수익률과 현재 인출 순서를 적용한 추정치입니다. 다른 세금과 의료비 변동은 제외됩니다.</small></div>
       <RetirementChart result={result} />

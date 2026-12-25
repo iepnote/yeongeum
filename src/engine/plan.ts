@@ -18,6 +18,7 @@ interface Source {
   birthYear: number
   teacher: TeacherInput
   retirement: RetirementInput
+  retirementAsOf?: string
   holdings: Holding[]
   assets: AssetMix[]
   monthly: number
@@ -44,8 +45,15 @@ export function derive(s: Source, year = new Date().getFullYear()) {
   r.reservePool = Math.max(0,r.reservePool)
   r.housingMonthly = Math.max(0,r.housingMonthly)
   r.potInitial = Math.max(0,r.potInitial)
-  const years = bound(+date.slice(0,4) - year,0,100)
-  const f = (1 + r.inflation / 100) ** years
+  const retireYear = +date.slice(0,4)
+  const years = bound(retireYear - year,0,100) // 투자 기간은 올해부터
+  // '현재 기준' 금액의 기준연도를 고정한다. 저장값이 없으면 마지막 수정 연도, 그것도 없으면 올해.
+  // 해마다 다시 읽으면 같은 입력의 퇴직 시점 금액이 매년 1월 1일에 물가상승률만큼 내려간다.
+  const asOf = +(s.retirementAsOf ?? '').slice(0,4)
+  r.baseYear = bound(Math.round(Number.isFinite(r.baseYear) ? r.baseYear! : asOf >= 2000 ? asOf : year),2000,year)
+  const f = (1 + r.inflation / 100) ** bound(retireYear - r.baseYear,0,100)
+  // 봉급표·A값으로 만든 추정액은 제도 기준연도(rules.year) 가치이므로 기준연도 가치로 옮긴다
+  const estToBase = (1 + r.inflation / 100) ** (r.baseYear - rules.year)
   const old = r.inflFactorToRetire || f
   r.targetMonthlyToday = Math.max(0,r.targetMonthlyToday ?? r.targetMonthly / old)
   r.targetMonthly = +(r.targetMonthlyToday * f).toFixed(2)
@@ -53,11 +61,11 @@ export function derive(s: Source, year = new Date().getFullYear()) {
   r.isNps = s.preset === 'employee' || s.preset === 'self'
   if (r.publicMode === 'teacher' && !r.isNps) {
     const e = estimateTeacherPension(s.teacher,salaryTableFor(s.preset,s.officialRank),rules.publicPensionTeacher)
-    r.publicToday = e.pensionMonthly / 10000
+    r.publicToday = e.pensionMonthly / 10000 * estToBase
     r.publicStartAge = e.openAge
   } else if (r.publicMode === 'nps' && r.isNps) {
     const e = estimateNps({ ...s.nps, birthYear, avgIncomeMonthly:s.nps.avgIncomeMonthly*10000 },rules)
-    r.publicToday = e.pensionMonthly / 10000
+    r.publicToday = e.pensionMonthly / 10000 * estToBase
     r.publicStartAge = e.openAge
   }
   r.publicToday = Math.max(0,r.publicToday ?? r.publicMonthly / old)

@@ -13,7 +13,7 @@ const fmt원 = (v: number) => Math.round(v).toLocaleString('ko-KR') + '원'
 
 export function TeacherCard() {
   const { teacher, setTeacher, setRetirement, incomeSources, retirement, birthYear, preset, officialRank, setProfile } = useStore()
-  const { retireYear, inflFactor } = retireContext(birthYear, retirement)
+  const { retireYear, estFactor } = retireContext(birthYear, retirement)
   const isOfficial = preset === 'official'
   const SALARY = useMemo(() => salaryTableFor(preset, officialRank), [preset, officialRank])
   const maxGrade = SALARY.grades[SALARY.grades.length - 1].grade
@@ -170,8 +170,8 @@ export function TeacherCard() {
             setRetirement({ publicMode:'teacher', publicStartAge: est.openAge })
           }}
         >
-          {retirement.publicMode==='teacher'?'자동 연결 중':'은퇴 계획에 연결'} — 현재가치 {fmt만(est.pensionMonthly / 10000)} → 은퇴년({retireYear}) 명목{' '}
-          {fmt만((est.pensionMonthly / 10000) * inflFactor)}/월 ({est.openAge}세~)
+          {retirement.publicMode==='teacher'?'자동 연결 중':'은퇴 계획에 연결'} — {SALARY.year}년 가치 {fmt만(est.pensionMonthly / 10000)} → 은퇴년({retireYear}) 명목{' '}
+          {fmt만((est.pensionMonthly / 10000) * estFactor)}/월 ({est.openAge}세~)
         </button>
         {existingNps && (
           <span style={{ fontSize: 12.5, color: 'var(--good)' }}>

@@ -83,7 +83,8 @@ export function ExtensionCard() {
     setRetirement({
       startAge: retireAgeExt,
       publicMode:'manual',
-      publicToday:r.pensionExtMonthly / 10000,
+      // 봉급표 추정액은 제도 기준연도 가치 → 계획의 기준연도 가치로 옮겨 저장
+      publicToday:(r.pensionExtMonthly / 10000) * Math.pow(1 + retirement.inflation / 100, (retirement.baseYear ?? RULES.year) - RULES.year),
       publicStartAge: r.pensionStartExt,
     })
     const rest = incomeSources.filter((s) => s.id !== 'ext-rehire')
@@ -213,7 +214,7 @@ export function ExtensionCard() {
 
       <div className="controls" style={{ marginBottom: 12 }}>
         <button className="primary" onClick={applyToSimulator}>
-          은퇴 시뮬레이터에 반영 — 은퇴 {retireAgeExt}세 · 공적연금 명목 {fmt만((r.pensionExtMonthly / 10000) * Math.pow(1 + retirement.inflation / 100, Math.max(retireYear + extYears - new Date().getFullYear(), 0)))}/월 ({r.pensionStartExt}세~)
+          은퇴 시뮬레이터에 반영 — 은퇴 {retireAgeExt}세 · 공적연금 명목 {fmt만((r.pensionExtMonthly / 10000) * Math.pow(1 + retirement.inflation / 100, Math.max(retireYear + extYears - RULES.year, 0)))}/월 ({r.pensionStartExt}세~)
           {extension.rehireMonths > 0 ? ' · 재고용은 추가 수입원으로' : ''}
         </button>
         <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>

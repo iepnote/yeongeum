@@ -52,7 +52,8 @@ export interface RetirementInput {
   endAge: number // 95
   targetMonthly: number // 목표 생활비 만원/월, startAge(은퇴년) 기준 — 엔진 사용값
   targetMonthlyToday?: number // 목표 생활비 만원/월, 현재(입력 시점) 기준 — UI 입력용, 물가 환산해 targetMonthly로 동기화
-  inflFactorToRetire?: number // 현재→은퇴년 물가 배율 (판정용 현재가치 환산에 사용, 기본 1) — UI가 동기화
+  baseYear?: number // '현재 기준' 금액(targetMonthlyToday·publicToday)이 어느 해 가치인지 — 해가 바뀌어도 고정
+  inflFactorToRetire?: number // 기준연도→은퇴년 물가 배율 (판정용 현재가치 환산에 사용, 기본 1) — UI가 동기화
   publicStartAge?: number // 공적연금(주 재원) 개시 나이 — 미지정 시 rules.pensionOpenAge.publicPension
   privateStartAge?: number // 사적연금 인출 개시 나이 — 미지정 시 startAge(은퇴 즉시). 개시 전에는 운용만
   sweepSurplus?: boolean // 잉여 생활비(목표 초과 수입)를 예비 풀에 적립 — 기본 false(버리는 셈, 보수적)

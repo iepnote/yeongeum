@@ -67,4 +67,30 @@ describe('은퇴 계획 통합',()=>{
     expect(next.publicMonthly).toBe(200)
     expect(next.targetMonthly).toBe(300)
   })
+  it('기준연도 고정: 해가 바뀌어도 퇴직 시점 금액 유지',()=>{
+    const pinned=derive({...src,retirement:{...src.retirement,baseYear:2026}},2027).retirement
+    expect(pinned.baseYear).toBe(2026)
+    expect(pinned.targetMonthly).toBeCloseTo(403.47,2)
+    expect(pinned.publicMonthly).toBeCloseTo(268.98,2)
+  })
+  it('기준연도 없는 기존 저장분은 마지막 수정 연도를 기준으로 삼음',()=>{
+    const r=derive({...src,retirementAsOf:'2026-08-07T00:00:00.000Z'},2027).retirement
+    expect(r.baseYear).toBe(2026)
+    expect(r.targetMonthly).toBeCloseTo(403.47,2)
+    expect(derive(src,2027).retirement.baseYear).toBe(2027)
+  })
+  it('기준연도 값이 깨져 있으면 무시하고 금액을 유한하게 유지',()=>{
+    const r=derive({...src,retirement:{...src.retirement,baseYear:NaN}},2027).retirement
+    expect(r.baseYear).toBe(2027)
+    expect(Number.isFinite(r.targetMonthly)).toBe(true)
+  })
+  it('투자 기간은 기준연도가 아니라 올해부터 계산',()=>{
+    const r=derive({...src,assets:DEFAULT_ASSETS.map(a=>({...a,vol:0,mu:0})),retirement:{...src.retirement,linked:true,baseYear:2026}},2027)
+    expect(r.retirement.potInitial).toBe(2000+50*12*11)
+  })
+  it('연결된 공적연금 추정액은 제도 기준연도 가치에서 환산',()=>{
+    const at=(baseYear:number)=>derive({...src,retirement:{...src.retirement,publicMode:'teacher',baseYear}},2027).retirement
+    expect(at(2027).publicMonthly).toBeCloseTo(at(2026).publicMonthly,2)
+    expect(at(2027).publicToday!).toBeCloseTo(at(2026).publicToday!*1.025,6)
+  })
 })

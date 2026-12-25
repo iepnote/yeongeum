@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { restore, useStore } from '../../store/useStore'
 
 // 0.7 버전이 저장하던 모양: 생년월일·퇴직일·현재가치 공적연금(publicToday)이 없다
@@ -38,5 +38,31 @@ describe('저장 데이터 복원', () => {
     expect(r.startAge).toBe(62)
     expect(r.publicToday).toBe(180)
     expect(r.potInitial).toBe(12345)
+  })
+
+  it('기준연도 없는 백업을 가져올 때 현재 계획의 기준연도를 물려받지 않음', () => {
+    const cur = useStore.getInitialState()
+    const s = restore({ ...cur, retirement: { ...cur.retirement, baseYear: 2026 } },
+      { ...old, retirementAsOf: '2025-05-01T00:00:00.000Z', retirement: { ...old.retirement, birthDate: '1972-11-01', retireDate: '2035-08-31' } })
+    expect(s.retirement.baseYear).toBe(2025)
+  })
+
+  describe('해가 바뀐 뒤', () => {
+    afterEach(() => { vi.useRealTimers() })
+    it('기준연도 없이 저장된 계획은 마지막 수정 연도 가치로 읽고, 수정해도 유지', () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2027-03-02T00:00:00Z'))
+      const saved = { ...old, retirementAsOf: '2026-12-25T00:00:00.000Z',
+        retirement: { ...old.retirement, birthDate: '1972-11-01', retireDate: '2035-08-31', publicToday: 180, publicMode: 'manual' as const } }
+      const s = restore(useStore.getInitialState(), saved)
+      expect(s.retirement.baseYear).toBe(2026)
+      expect(s.retirement.targetMonthly).toBeCloseTo(320 * 1.025 ** 9, 2)
+      useStore.setState(s)
+      useStore.getState().setRetirement({ privateAnnual: 800 })
+      const r = useStore.getState().retirement
+      expect(r.baseYear).toBe(2026)
+      expect(r.targetMonthly).toBeCloseTo(320 * 1.025 ** 9, 2)
+      expect(r.publicMonthly).toBeCloseTo(180 * 1.025 ** 9, 2)
+    })
   })
 })

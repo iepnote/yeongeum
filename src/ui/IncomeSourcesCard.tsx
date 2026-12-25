@@ -27,7 +27,7 @@ export function IncomeSourcesCard() {
   const [npsAmount, setNpsAmount] = useState(0)
   const [npsBasis, setNpsBasis] = useState<'today' | 'at-open'>('today') // 조회 금액의 화폐 기준 — 내연금 기본 조회는 현재가치(물가 미반영, 공단 화면 실증)
   const housingEst = estimateHousingPension(housePrice, retirement.housingStartAge, RULES)
-  const { inflFactor } = retireContext(birthYear, retirement)
+  const { nowFactor } = retireContext(birthYear, retirement)
 
   const npsAge = npsOpenAge(birthYear, RULES)
   const existingNps = incomeSources.find((s) => s.kind === 'public-extra')
@@ -79,7 +79,7 @@ export function IncomeSourcesCard() {
           onClick={() => {
             // 엔진은 시뮬 시작 나이 기준 명목을 저장하고 이후 물가연동 — 기준별 환산:
             const openGrowth = Math.pow(1 + retirement.inflation / 100, Math.max(npsAge - retirement.startAge, 0))
-            const stored = npsBasis === 'at-open' ? npsAmount / openGrowth : npsAmount * inflFactor
+            const stored = npsBasis === 'at-open' ? npsAmount / openGrowth : npsAmount * nowFactor
             const row = {
               id: existingNps?.id ?? crypto.randomUUID(),
               label: '국민연금',
@@ -95,7 +95,7 @@ export function IncomeSourcesCard() {
         >
           + 국민연금 {existingNps ? '갱신' : '추가'} — {npsAge}세 개시 시점 수령액{' '}
           {npsAmount > 0
-            ? fmt만(npsBasis === 'at-open' ? npsAmount : npsAmount * inflFactor * Math.pow(1 + retirement.inflation / 100, Math.max(npsAge - retirement.startAge, 0)))
+            ? fmt만(npsBasis === 'at-open' ? npsAmount : npsAmount * nowFactor * Math.pow(1 + retirement.inflation / 100, Math.max(npsAge - retirement.startAge, 0)))
             : '—'}
           /월 기준
         </button>

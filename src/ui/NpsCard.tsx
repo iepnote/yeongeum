@@ -16,7 +16,7 @@ export function NpsCard() {
     [birthYear, nps],
   )
   const pensionMan = est.pensionMonthly / 10000
-  const { retireYear, inflFactor } = retireContext(birthYear, retirement)
+  const { retireYear, estFactor } = retireContext(birthYear, retirement)
 
   return (
     <div className="card">
@@ -64,7 +64,7 @@ export function NpsCard() {
             !confirm(`직접 입력한 공적연금 월 ${fmt만(mine)} 원(현재 가치)을 이 화면의 추정치 ${fmt만(pensionMan)} 원으로 바꿉니다. 계속할까요?`)) return
           setRetirement({ publicMode:'nps',publicStartAge:est.openAge })
         }}>
-          {retirement.publicMode==='nps'?'자동 연결 중':'은퇴 계획에 연결'} — 현재가치 {fmt만(pensionMan)} → 은퇴년({retireYear}) 명목 {fmt만(pensionMan * inflFactor)}/월
+          {retirement.publicMode==='nps'?'자동 연결 중':'은퇴 계획에 연결'} — {RULES.year}년 가치 {fmt만(pensionMan)} → 은퇴년({retireYear}) 명목 {fmt만(pensionMan * estFactor)}/월
         </button>
       </div>
       <div className="note">
