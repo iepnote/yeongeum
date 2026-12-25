@@ -41,7 +41,7 @@
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--page); color:var(--ink); padding:20px; line-height:1.47; font-size:14px;
 }
 .wrap{max-width:1080px; margin:0 auto;}
@@ -54,10 +54,10 @@ h2 .hint{font-weight:400; font-size:12px; letter-spacing:0; color:var(--muted); 
 /* ── 탭 (Apple 필 세그먼트) ── */
 .tabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
 .tabs.main{margin-top:10px;}
-.tabs button{border:none; background:none; border-radius:9999px; padding:9px 18px; font-weight:600; letter-spacing:-0.2px; color:var(--ink2);}
+.tabs button{border:none; background:none; border-radius:9999px; padding:9px 18px; font-size:16px; font-weight:600; letter-spacing:-0.2px; color:var(--ink2);}
 .tabs button.active{color:var(--on-btn); background:var(--btn);}
 .tabs.sub{margin-bottom:10px;}
-.tabs.sub button{font-size:13px; font-weight:400; padding:7px 14px; border:1px solid var(--grid); background:var(--surface); color:var(--ink);}
+.tabs.sub button{font-size:15px; font-weight:400; padding:7px 14px; border:1px solid var(--grid); background:var(--surface); color:var(--ink);}
 .tabs.sub button.active{border-color:var(--ink); color:var(--ink); background:var(--surface); font-weight:600;}
 .badge{display:inline-block; font-size:11.5px; font-weight:600; color:var(--ink2); border:1px solid var(--grid); border-radius:999px; padding:2px 10px; margin-left:6px; vertical-align:2px;}
 /* ── 배분 바 ── */
@@ -206,7 +206,7 @@ small,.note,.sub{color:var(--muted);font-size:13px}
  body{padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
  .brand{font-size:18px;gap:8px}
  .topbar{gap:2px;margin-bottom:16px}
- .topbar .tabs.main button{padding:6px 1px;white-space:nowrap;font-size:14px;min-width:0}
+ .topbar .tabs.main button{padding:6px 1px;white-space:nowrap;font-size:15px;min-width:0}
  .overview,.quick{grid-template-columns:minmax(0,1fr);gap:10px}
  .focusBox,.wizard{padding:20px}
  .quick button{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 16px}
