@@ -65,7 +65,7 @@ h2 .hint{font-weight:400; font-size:12px; letter-spacing:0; color:var(--muted); 
 .allocbar div{transition:width .25s; min-width:2px; margin-right:2px;}
 .allocbar div:last-child{margin-right:0;}
 .legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink2);}
-.legend .sw{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+.sw{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
 /* ── 테이블 ── */
 table{width:100%; border-collapse:collapse; font-size:13px;}
 th{text-align:left; color:var(--muted); font-weight:600; font-size:11.5px; padding:6px 8px; border-bottom:1px solid var(--grid);}
@@ -282,3 +282,14 @@ small,.note,.sub{color:var(--muted);font-size:13px}
   .agebar,.agelabels{display:none}
   .rows summary::after,.advice summary::after{display:none}
 }
+
+/* 설명 단순화 (1.0.6): 계산 기준·입력 방법은 눌러서 펼침 */
+.more{margin-top:10px}
+.more>summary{display:inline-flex;align-items:center;gap:8px;list-style:none;font-size:13px;font-weight:600;color:var(--ink2)}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::before{content:"i";width:16px;height:16px;border:1.5px solid var(--muted);border-radius:99px;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.more>summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-bottom:3px}
+.more[open]>summary::after{transform:rotate(-135deg);margin:3px 0 0}
+.more ul{margin:0 0 6px;padding-left:18px;font-size:13px;line-height:1.65;color:var(--ink2)}
+.more li+li{margin-top:3px}
+.more a{color:var(--accent)}

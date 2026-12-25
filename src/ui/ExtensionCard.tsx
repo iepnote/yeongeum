@@ -109,13 +109,11 @@ export function ExtensionCard() {
       <h2>
         정년연장 시나리오 — 연장하면 얼마나 이득일까
         <span className="hint">
-          정부 검토안(2026-08 보도) 기준 · <b>법제화 전 미확정</b> · 세전 · 현재가치 · {extension.horizonAge}세까지 누적
+          검토안 · <b>법제화 전 미확정</b>
         </span>
       </h2>
 
-      <div className="note" style={{ marginBottom: 12 }}>
-        검토안 요지: 출생연도별 단계 연장, 연장 기간 보수는 <b>직전 임금의 약 70%</b>(60세 정점 후 임금피크),
-        퇴직 후 <b>1년 최저임금 수준 재고용 선택권</b>. 공무원·공공기관 우선 적용.{' '}
+      <div className="note" style={{ marginBottom: 4 }}>
         {COHORTS.map((c) => (
           <span key={c.label} style={birthYear >= c.from && birthYear <= c.to ? { color: 'var(--good)', fontWeight: 700 } : undefined}>
             {c.label} +{c.years}년{c.years < 5 ? ' · ' : ''}
@@ -123,6 +121,19 @@ export function ExtensionCard() {
         ))}
         {extYears === 0 && <b> — {birthYear}년생은 검토안 적용 대상(1968년생~)이 아닙니다.</b>}
       </div>
+      <details className="more" style={{ marginTop: 0, marginBottom: 12 }}>
+        <summary>검토안 요지 보기</summary>
+        <ul>
+          <li>정부 검토안(2026-08 보도) 기준이며, 공무원·공공기관에 우선 적용됩니다.</li>
+          <li>출생연도별로 단계적으로 연장합니다.</li>
+          <li>
+            연장 기간 보수는 <b>직전 임금의 약 70%</b>입니다(60세 정점 후 임금피크).
+          </li>
+          <li>
+            퇴직 후 <b>1년 최저임금 수준 재고용 선택권</b>이 있습니다.
+          </li>
+        </ul>
+      </details>
 
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
@@ -223,15 +234,25 @@ export function ExtensionCard() {
         </span>
       </div>
 
-      <div className="note">
-        가정과 한계: ① 모든 값은 세전·현재가치·무할인 단순 누적입니다 — 근로소득세가 연금소득세보다 무거워 실제
-        세후 격차는 다소 줄지만 결론이 뒤집힐 수준은 아닙니다. ② 연장으로 퇴직연도가 밀리면 법정 개시연령이
-        상향될 수 있고(현재 {est.openAge}세 → 연장 시 {r.openAgeExt}세) 재직 중에는 연금이 지급정지되므로, 연장
-        기간과 겹치는 연금은 자동으로 빠져 있습니다. ③ 재고용은 퇴직 후 신분 전환(공무원 아님)으로 보아 연금과
-        병급하되 소득심사(법 §50③)만 반영 — 공무원 신분 재임용이면 전액 정지라 결과가 달라집니다. ④ 명예퇴직수당
-        기회비용·퇴직수당 증가분·건보 직장가입 유지 이득은 미반영. ⑤ 검토안 자체가 미확정입니다 — 70% 산정
-        기준(본봉만인지 수당 포함인지)이 다르면 위의 지급률·수동 입력으로 조정하세요.
-      </div>
+      <details className="more">
+        <summary>가정과 한계 보기</summary>
+        <ul>
+          <li>
+            모든 값은 세전·현재가치·무할인 단순 누적이며, {extension.horizonAge}세까지 누적합니다. 근로소득세가 연금소득세보다 무거워 실제 세후
+            격차는 다소 줄지만 결론이 뒤집힐 수준은 아닙니다.
+          </li>
+          <li>
+            연장으로 퇴직연도가 밀리면 법정 개시연령이 상향될 수 있습니다(현재 {est.openAge}세 → 연장 시 {r.openAgeExt}세). 재직 중에는 연금이
+            지급정지되므로, 연장 기간과 겹치는 연금은 자동으로 빠져 있습니다.
+          </li>
+          <li>
+            재고용은 퇴직 후 신분 전환(공무원 아님)으로 보아 연금과 병급하되 소득심사(법 §50③)만 반영합니다. 공무원 신분 재임용이면 전액
+            정지라 결과가 달라집니다.
+          </li>
+          <li>명예퇴직수당 기회비용·퇴직수당 증가분·건보 직장가입 유지 이득은 반영하지 않았습니다.</li>
+          <li>검토안 자체가 미확정입니다. 70% 산정 기준(본봉만인지 수당 포함인지)이 다르면 위의 지급률·수동 입력으로 조정하세요.</li>
+        </ul>
+      </details>
     </div>
   )
 }

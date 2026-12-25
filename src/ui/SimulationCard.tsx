@@ -24,7 +24,7 @@ export function SimulationCard() {
     <>
       <div className="card">
         <h2>
-          시뮬레이션 결과<span className="hint">몬테카를로 2,000회 · 월 단위 · 세금/수수료/환율 미반영 · 입력 변경 시 자동 재계산</span>
+          시뮬레이션 결과<span className="hint">세금·수수료·환율 미반영</span>
         </h2>
         <div className="tiles">
           <div className="tile">
@@ -129,6 +129,14 @@ export function SimulationCard() {
             </table>
           </div>
         )}
+        <details className="more">
+          <summary>계산 기준 보기</summary>
+          <ul>
+            <li>몬테카를로 2,000회, 월 단위로 계산합니다.</li>
+            <li>세금·수수료·환율은 반영하지 않았습니다.</li>
+            <li>입력을 바꾸면 자동으로 다시 계산합니다.</li>
+          </ul>
+        </details>
       </div>
 
       <div className="card">

@@ -28,12 +28,8 @@ export function MutualAidCard() {
     <div className="card">
       <h2>
         교직원 공제회 — 장기저축급여
-        <span className="hint">
-          권장: The-K "급여금 추정"의 지급예정액(세후) + 추정 기준일 입력. 조회값은 조회 당시 납입액을 계속 낸다는
-          가정의 추정이므로, 납입을 바꿀 계획이면 '조회 시 월 납입'과 '계획 월 납입'을 다르게 입력하세요 — 차액의
-          적립분을 자동 가감합니다
-        </span>
       </h2>
+      <p className="note" style={{ marginTop: -4 }}>The-K "급여금 추정"의 지급예정액(세후)과 추정 기준일을 넣으세요.</p>
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
           <label>조회 예상 총 급여금 (만, 세후)</label>
@@ -136,11 +132,20 @@ export function MutualAidCard() {
           일시금으로 비상자금에 반영
         </button>
       </div>
-      <div className="note">
-        같은 돈을 두 번 쓰지 않도록 주의: <b>분할급여 수입원</b>과 <b>비상자금 일시금</b> 중 한 가지 방식만 반영하세요.
-        The-K 추정은 "퇴직 가정" 해약 기준 세후 금액이며, 분할 수령 시 실제 수령액·급여율은 공제회 안내를 우선하세요.
-        공제회 급여금은 저율 분리과세로 금융소득 문턱·건보 소득에 포함되지 않습니다.
+      <div className="notice" style={{ marginTop: 14, marginBottom: 0 }}>
+        <span>
+          <b>분할급여 수입원</b>과 <b>비상자금 일시금</b> 중 한 가지만 반영하세요. 둘 다 넣으면 같은 돈이 두 번 계산됩니다.
+        </span>
       </div>
+      <details className="more">
+        <summary>계산 기준 보기</summary>
+        <ul>
+          <li>조회값은 조회 당시 납입액을 계속 낸다는 가정의 추정입니다. 납입을 바꿀 계획이면 '조회 시 월 납입'과 '계획 월 납입'을 다르게 입력하세요. 차액의 적립분을 자동으로 더하거나 뺍니다.</li>
+          <li>The-K 추정은 "퇴직 가정" 해약 기준 세후 금액입니다.</li>
+          <li>분할 수령 시 실제 수령액·급여율은 공제회 안내를 우선하세요.</li>
+          <li>공제회 급여금은 저율 분리과세라 금융소득 문턱·건보 소득에 포함되지 않습니다.</li>
+        </ul>
+      </details>
     </div>
   )
 }

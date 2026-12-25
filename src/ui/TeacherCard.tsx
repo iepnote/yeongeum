@@ -30,10 +30,6 @@ export function TeacherCard() {
     <div className="card">
       <h2>
         {isOfficial ? '일반직 공무원' : '교사'} · 공무원연금 추정
-        <span className="hint">
-          봉급표 {SALARY.year}{isOfficial ? ' (별표 3)' : ''} · 재직기간별 지급률 근사 ·
-          모든 값 수정 가능
-        </span>
       </h2>
       <div className="controls" style={{ marginBottom: 14 }}>
         {isOfficial && (
@@ -122,16 +118,16 @@ export function TeacherCard() {
         )}
       </div>
       {est.earlyReductionPct > 0 && (
-        <div className="note" style={{ marginTop: -8, marginBottom: 12 }}>
-          조기퇴직연금: 법정 개시({est.statutoryOpenAge}세)보다 {est.statutoryOpenAge - est.openAge}년 이른 수령 —{' '}
-          <b>{est.earlyReductionPct.toFixed(0)}% 감액</b>이 평생 적용됩니다 (연 5%, 최대 25%). 공무원연금에 연기(늦춰
-          받기) 제도는 없습니다.
+        <div className="notice" style={{ marginTop: -4, marginBottom: 12 }}>
+          <span>
+            법정 개시({est.statutoryOpenAge}세)보다 {est.statutoryOpenAge - est.openAge}년 일찍 받아{' '}
+            <b>{est.earlyReductionPct.toFixed(0)}% 감액</b>이 평생 적용됩니다.
+          </span>
         </div>
       )}
       {(cal?.basis ?? 'current') === 'at-retirement' && (cal?.monthlyPension ?? 0) > 0 && (
         <div className="note" style={{ marginTop: -8, marginBottom: 12 }}>
-          퇴직예정일 기준 조회값은 공단이 미래 재직·승급을 이미 반영한 추정이므로, 아래 예상 연금월액에 <b>그대로
-          사용</b>됩니다 (봉급표 모델로 재계산하지 않음 — 이중 반영 방지).
+          퇴직예정일 기준 조회값은 아래 예상 연금월액에 <b>그대로 사용</b>됩니다.
         </div>
       )}
       <div className="tiles">
@@ -179,11 +175,18 @@ export function TeacherCard() {
           </span>
         )}
       </div>
-      <div className="note">
-        일반적인 단독 재직을 가정합니다. 2009년 이전은 보수 이력 부재로 1.7% 대용률, 2010~2015년 1.9%, 이후 연도별 지급률을 적용합니다.
-        현재 봉급표로 과거 소득을 근사하며 소득재분배, 특례, 합산 이력은 제외합니다. 공단 조회액은 현재 가치로 입력하세요.
-        퇴직일 변경 시 공단 조회액도 다시 확인하세요.
-      </div>
+      <details className="more">
+        <summary>계산 기준 보기</summary>
+        <ul>
+          <li>봉급표 {SALARY.year}{isOfficial ? ' (별표 3)' : ''} 기준이며, 재직기간별 지급률은 근사입니다. 모든 값은 직접 고칠 수 있습니다.</li>
+          <li>일반적인 단독 재직을 가정합니다.</li>
+          <li>지급률은 2009년 이전 1.7%(보수 이력이 없어 대용), 2010~2015년 1.9%, 이후는 연도별 지급률을 적용합니다.</li>
+          <li>현재 봉급표로 과거 소득을 근사하며, 소득재분배·특례·합산 이력은 제외합니다.</li>
+          <li>법정 개시보다 일찍 받으면 1년에 5%씩, 최대 25% 감액됩니다. 공무원연금에 연기(늦춰 받기) 제도는 없습니다.</li>
+          <li>퇴직예정일 기준 조회값은 공단이 미래 재직·승급을 이미 반영한 추정이라, 봉급표 모델로 다시 계산하지 않습니다(이중 반영 방지).</li>
+          <li>공단 조회액은 현재 가치로 입력하세요. 퇴직일을 바꾸면 공단 조회액도 다시 확인하세요.</li>
+        </ul>
+      </details>
     </div>
   )
 }

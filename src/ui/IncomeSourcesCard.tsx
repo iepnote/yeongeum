@@ -59,7 +59,7 @@ export function IncomeSourcesCard() {
   return (
     <div className="card">
       <h2>
-        추가 수입원<span className="hint">세전 월액 입력 → 과세 유형별 세후 자동 반영 (F-5) · 시뮬레이터 차트에 층으로 표시</span>
+        추가 수입원<span className="hint">세전 월액으로 입력</span>
       </h2>
 
       <div className="controls" style={{ marginBottom: 6 }}>
@@ -107,17 +107,17 @@ export function IncomeSourcesCard() {
       </div>
       <div className="controls" style={{ marginBottom: 6 }}>
         <div className="ctl">
-          <label>주택 시세 (만 — 월지급금 추정용)</label>
+          <label>주택 시세 (만)</label>
           <input type="number" step={1000} min={0} value={housePrice || ''} placeholder="—" onChange={(e) => setDiag({ housePrice: +e.target.value })} />
         </div>
         <div className="ctl">
-          <label>주택연금 개시 나이 (부부는 연소자)</label>
+          <label>주택연금 개시 나이</label>
           <input type="number" step={1} min={55} value={retirement.housingStartAge} onChange={(e) => setRetirement({ housingStartAge: +e.target.value })} />
         </div>
         {housePrice > 0 && (
           <>
             <div className="ctl">
-              <label>→ 추정 월지급금 (종신 정액형)</label>
+              <label>추정 월지급금</label>
               <div style={{ padding: '5px 7px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                 {fmt만(housingEst)}/월
               </div>
@@ -127,16 +127,23 @@ export function IncomeSourcesCard() {
             </button>
           </>
         )}
-        <span style={{ fontSize: 12.5, color: retirement.housingMonthly > 0 ? 'var(--good)' : 'var(--muted)' }}>
-          {retirement.housingMonthly > 0
-            ? `✓ 주택연금 ${retirement.housingMonthly}만/월 반영 중 — 아래 표에서 수정·삭제`
-            : '미사용 — 시세를 넣고 "주택연금에 반영"을 누르면 아래 표에 추가됩니다'}
+        <span className="badge" style={{ marginLeft: 0, ...(retirement.housingMonthly > 0 ? { color: 'var(--good)' } : {}) }}>
+          {retirement.housingMonthly > 0 ? `주택연금 반영 중 · ${retirement.housingMonthly}만/월` : '주택연금 미사용'}
         </span>
+        {!(housePrice > 0) && !(retirement.housingMonthly > 0) && <span className="note" style={{ marginTop: 0 }}>시세를 넣으면 월지급금을 추정합니다.</span>}
       </div>
-      <div className="note" style={{ marginTop: -2, marginBottom: 10 }}>
-        추정식: 백문백답('26.3월 기준) 일반주택 종신지급 정액형 표의 보간값 — 예시표는 매년 재산출되므로 실제 가입
-        전에는 주택금융공사(hf.go.kr) 조회값을 우선하세요. 부부 가구는 연소자 연령 기준입니다.
-      </div>
+      <details className="more" style={{ marginTop: 0, marginBottom: 10 }}>
+        <summary>주택연금 계산 기준 보기</summary>
+        <ul>
+          <li>백문백답('26.3월 기준) 일반주택·종신지급·정액형 예시표의 보간값입니다.</li>
+          <li>
+            예시표는 매년 재산출됩니다. 실제 가입 전에는{' '}
+            <a href="https://www.hf.go.kr" target="_blank" rel="noreferrer">주택금융공사(hf.go.kr)</a> 조회값을 우선하세요.
+          </li>
+          <li>부부 가구는 나이가 적은 쪽(연소자) 기준입니다.</li>
+          <li>"주택연금에 반영"을 누르면 아래 표에 추가되고, 표에서 수정·삭제할 수 있습니다.</li>
+        </ul>
+      </details>
       <div className="controls" style={{ marginBottom: 12 }}>
         <button
           onClick={() =>
@@ -266,12 +273,21 @@ export function IncomeSourcesCard() {
         </div>
       )}
 
-      <div className="note">
-        국민연금 등 공적 병행분은 차트에서 공무원연금 옆 하늘색 층으로, 나머지는 보라색 층으로 표시됩니다. 공제회
-        분할급여액은 총 급여금에 분할급여율(연 복리, 변동금리 — 공제회 고시 확인)을 적용한 원리금 균등 분할로
-        계산합니다: 월액 = 총액×월이율 ÷ (1−(1+월이율)^−개월). 저율·비과세 근사(세후=세전)이며, 임대는 분리과세 근사,
-        재취업 근로소득세는 소액 근사 0입니다.
-      </div>
+      <details className="more">
+        <summary>계산 기준 보기</summary>
+        <ul>
+          <li>세전 월액을 넣으면 과세 유형별로 세후 금액을 자동 반영합니다 (F-5).</li>
+          <li>
+            은퇴 설계 차트에는 층으로 표시됩니다: <span className="sw" style={{ background: 'var(--s1b)' }} />국민연금 등 공적 병행분 ·{' '}
+            <span className="sw" style={{ background: 'var(--s6)' }} />공제회 분할급여 · <span className="sw" style={{ background: 'var(--s5)' }} />그 밖의 수입원
+          </li>
+          <li>
+            공제회 분할급여액은 총 급여금에 분할급여율(연 복리, 변동금리 — 공제회 고시 확인)을 적용한 원리금 균등 분할입니다. 월액 =
+            총액×월이율 ÷ (1−(1+월이율)^−개월)
+          </li>
+          <li>세금은 근사입니다: 저율·비과세는 세후=세전, 임대는 분리과세, 재취업 근로소득세는 소액이라 0으로 봅니다.</li>
+        </ul>
+      </details>
     </div>
   )
 }

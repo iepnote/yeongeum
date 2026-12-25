@@ -79,7 +79,6 @@ export function RetirementCard() {
     <div className="card">
       <h2>
         은퇴 설계 시뮬레이터 ({retirement.startAge}세~{retirement.endAge}세)
-        <span className="hint">가정을 바꾸면 즉시 재계산 · 공적연금은 물가연동, 사적·주택연금은 명목 고정으로 계산</span>
       </h2>
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
@@ -109,7 +108,10 @@ export function RetirementCard() {
           <input type="number" key={pubStart} defaultValue={pubStart} min={40} max={100} onBlur={e=>{if(!e.target.value||!e.target.validity.valid)e.target.value=String(pubStart);else if(+e.target.value!==pubStart)setRetirement({publicMode:'manual',publicStartAge:+e.target.value})}}/>
         </div>
       </div>
-      <p className="note">공적연금 {retirement.publicMode==='teacher'?'공무원연금 연결':retirement.publicMode==='nps'?'국민연금 연결':'직접 입력'} · 금액 또는 개시 나이를 직접 수정하면 연결이 해제됩니다. 연 단위 모델로 첫해도 12개월을 가정합니다.</p>
+      <p className="note">
+        <span className="badge" style={{ marginLeft: 0, marginRight: 6 }}>공적연금 · {retirement.publicMode==='teacher'?'공무원연금 연결':retirement.publicMode==='nps'?'국민연금 연결':'직접 입력'}</span>
+        {(retirement.publicMode === 'teacher' || retirement.publicMode === 'nps') && '금액이나 개시 나이를 직접 고치면 연결이 해제됩니다.'}
+      </p>
       {baseYear < thisYear && <div className="notice"><span>목표 생활비와 공적연금은 {baseYear}년 가치로 입력된 금액입니다.</span>
         <button onClick={rebase}>{thisYear}년 가치로 환산</button></div>}
       <div className="notice">
@@ -245,7 +247,7 @@ export function RetirementCard() {
       <div className="controls" style={{ marginTop: 14 }}>
         <details style={{width:'100%'}}>
           <summary>나이별 남은 자산과 부족액 보기</summary>
-          <p className="note">연말 기준 · 파랑은 사적연금, 초록은 비상자금 · 단위 만원</p>
+          <p className="note">연말 기준 · 단위 만원 · <span className="sw" style={{ background: 'var(--s1)' }} />사적연금 <span className="sw" style={{ background: 'var(--good)', marginLeft: 8 }} />비상자금</p>
           <div style={{overflowX:'auto'}}><table style={{minWidth:480}}>
             <thead><tr><th>나이</th><th>잔액 추이</th><th>사적연금</th><th>비상자금</th><th>월 부족액</th></tr></thead>
             <tbody>{rows.map(row=><tr key={row.age}><td>{row.age}세</td><td style={{width:'35%'}}>
@@ -307,10 +309,7 @@ export function RetirementCard() {
               </tr>
             </tbody>
           </table>
-          <div className="note">
-            주택연금 X는 다른 가정을 그대로 두고 주택연금만 0으로 계산합니다. 주택 자산 가치·상속은 이 비교에 포함되지
-            않습니다 (원칙 문서 §9: 조기 개시 방침).
-          </div>
+          <div className="note">주택 자산 가치·상속은 이 비교에 포함되지 않습니다.</div>
         </div>
       )}
 
@@ -408,10 +407,21 @@ export function RetirementCard() {
       )}
 
       <div className="note">
-        월 충당액에 비상자금과 추가 인출이 포함됩니다. 사적연금은 최소 55세와 설정한 개시 나이 중 늦은 시점부터 인출합니다.
-        연간 인출 전액을 과세 대상으로 보고 1,500만원 초과 시 선택한 방식을 적용합니다. 비과세 원금·퇴직금 재원·개인별 연금수령 한도는 별도로 확인하세요.
-        공적연금 소득세, 건강보험료와 재취업 근로소득세는 차감하지 않았습니다.
+        <b>공적연금 소득세, 건강보험료, 재취업 근로소득세는 차감하지 않았습니다.</b>
       </div>
+      <details className="more">
+        <summary>계산 기준 보기</summary>
+        <ul>
+          <li>가정을 바꾸면 바로 다시 계산합니다.</li>
+          <li>공적연금은 물가연동, 사적·주택연금은 명목 고정으로 계산합니다.</li>
+          <li>연 단위 모델이라 첫해도 12개월로 가정합니다.</li>
+          <li>월 충당액에는 비상자금과 추가 인출이 포함됩니다.</li>
+          <li>사적연금은 최소 55세와 설정한 개시 나이 중 늦은 시점부터 인출합니다.</li>
+          <li>연간 인출 전액을 과세 대상으로 보고, 1,500만원을 넘으면 선택한 방식을 적용합니다.</li>
+          <li>비과세 원금·퇴직금 재원·개인별 연금수령 한도는 별도로 확인하세요.</li>
+          <li>주택연금 비교의 "X"는 다른 가정을 그대로 두고 주택연금만 0으로 계산합니다 (원칙 문서 §9: 조기 개시 방침).</li>
+        </ul>
+      </details>
     </div>
   )
 }

@@ -20,7 +20,6 @@ export function AllocationCard() {
     <div className="card">
       <h2>
         자산 구성
-        <span className="hint">이름·기대수익률·변동성 수정 가능 · 프리셋으로 상품 교체 · 비중은 자동으로 100% 환산</span>
       </h2>
       <div className="notice"><label><input type="checkbox" checked={!!retirement.linked} onChange={e=>setRetirement({linked:e.target.checked})}/> 보유 현황에서 시작해 퇴직일까지 자동 계산</label>
       {retirement.linked?'예상 중앙값을 은퇴 설계에 연결합니다.':'직접 입력 모드 · 은퇴 설계 잔액과 별개입니다.'}</div>
@@ -109,7 +108,15 @@ export function AllocationCard() {
         </button>
         <button onClick={resetAssets}>기본 투자 비중 복원</button>
       </div>
-      <div className="note">비중·납입을 바꾸면 "시뮬레이션·스트레스" 페이지의 결과가 즉시 반영됩니다. 사적연금은 퇴직 이후 납입이 실효성이 적습니다.</div>
+      <details className="more">
+        <summary>입력 방법 보기</summary>
+        <ul>
+          <li>이름·기대수익률·변동성은 직접 고칠 수 있고, 프리셋으로 상품을 바꿀 수 있습니다.</li>
+          <li>비중은 합계가 100%가 되도록 자동 환산합니다.</li>
+          <li>비중·납입을 바꾸면 "시뮬레이션·스트레스" 페이지의 결과에 바로 반영됩니다.</li>
+          <li>사적연금은 퇴직 이후 납입이 실효성이 적습니다.</li>
+        </ul>
+      </details>
     </div>
   )
 }

@@ -36,7 +36,6 @@ export function HoldingsCard() {
       {holdings.some(h=>h.name.includes('구성 미입력'))&&<div className="notice">처음 입력한 계좌 합계는 임시로 현금으로 분류합니다. 위험 비중을 확인하려면 합계 행을 지우고 종목별로 입력하세요.</div>}
       <h2>
         계좌별 보유 현황 · IRP 한도 검사
-        <span className="hint">실제 보유 금액을 입력하면 유효 주식 비중과 IRP 위험자산 {limitPct}% 한도를 자동 검사합니다</span>
       </h2>
       <div className="tiles">
         <div className="tile">
@@ -203,13 +202,17 @@ export function HoldingsCard() {
           KIS에서 가져오기 (로컬 도우미)
         </button>
       </div>
-      <div className="note">
-        주수와 현재가를 입력하면 평가액이 자동 계산되고(직접 입력 잠김), 평균단가까지 입력하면 수익률이 표시됩니다. 주수를
-        비워두면(0) 금액을 직접 입력하는 방식입니다(현금·예금용). 현재가는 자동 갱신되지 않으므로 확인 시점에 증권사 앱의
-        가격을 옮겨 적으세요. '채권혼합(TRF류)'는 규정상 안전자산이지만 유효 주식 비중 계산에는 금액의{' '}
-        {RULES.account.trfEquityFactor * 100}%를 주식으로 반영합니다. IRP 한도는 평가액 기준으로 수시 변동하므로 매수 직전
-        증권사 앱에서 최종 확인하세요.
-      </div>
+      <details className="more">
+        <summary>입력 방법 보기</summary>
+        <ul>
+          <li>실제 보유 금액을 입력하면 유효 주식 비중과 IRP 위험자산 {limitPct}% 한도를 자동 검사합니다.</li>
+          <li>주수와 현재가를 입력하면 평가액이 자동 계산됩니다(직접 입력 잠김). 평균단가까지 입력하면 수익률이 표시됩니다.</li>
+          <li>주수를 비워 두면(0) 금액을 직접 입력합니다(현금·예금용).</li>
+          <li>현재가는 자동 갱신되지 않습니다. 확인 시점에 증권사 앱의 가격을 옮겨 적으세요.</li>
+          <li>'채권혼합(TRF류)'는 규정상 안전자산이지만, 유효 주식 비중 계산에는 금액의 {RULES.account.trfEquityFactor * 100}%를 주식으로 반영합니다.</li>
+          <li>IRP 한도는 평가액 기준으로 수시로 변합니다. 매수 직전 증권사 앱에서 최종 확인하세요.</li>
+        </ul>
+      </details>
     </div>
   )
 }

@@ -22,10 +22,8 @@ export function NpsCard() {
     <div className="card">
       <h2>
         {preset === 'employee' ? '회사원' : '자영업'} · 국민연금 간이 추정
-        <span className="hint">
-          공단(내연금) 조회값이 있으면 그 값을 직접 은퇴 시뮬레이터에 넣는 것을 우선하세요 · 이 추정은 미조회 시 자리값
-        </span>
       </h2>
+      <p className="note" style={{ marginTop: -4 }}>간이 추정입니다. 공단(내연금) 조회값이 있으면 그 값을 은퇴 설계에 직접 넣는 것을 우선하세요.</p>
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
           <label>첫 가입연도 · 연속 가입 가정</label>
@@ -67,10 +65,15 @@ export function NpsCard() {
           {retirement.publicMode==='nps'?'자동 연결 중':'은퇴 계획에 연결'} — {RULES.year}년 가치 {fmt만(pensionMan)} → 은퇴년({retireYear}) 명목 {fmt만(pensionMan * estFactor)}/월
         </button>
       </div>
-      <div className="note">
-        첫 가입연도 1월부터 연속 가입으로 가정합니다. 2025.12~2026.11 지급사유 기준 A값을 고정하고 2026년 이후 가입분에는 1.29를 적용합니다. — 실제 산정(재평가율·크레딧 등)과 다를 수
-        있습니다. {preset === 'self' ? '자영업(지역가입)은 신고 소득월액 기준이며, 노란우산공제 적립금은 은퇴 시뮬레이터의 비상자금에 더해 반영하세요.' : '퇴직금·DC 예상액은 퇴직 시 IRP로 이전되므로 은퇴 시뮬레이터의 사적연금 잔액에 합산해 반영하세요.'}
-      </div>
+      <details className="more">
+        <summary>계산 기준 보기</summary>
+        <ul>
+          <li>첫 가입연도 1월부터 연속 가입으로 가정합니다.</li>
+          <li>2025.12~2026.11 지급사유 기준 A값을 고정하고, 2026년 이후 가입분에는 1.29를 적용합니다.</li>
+          <li>실제 산정(재평가율·크레딧 등)과 다를 수 있습니다.</li>
+          <li>{preset === 'self' ? '자영업(지역가입)은 신고 소득월액 기준이며, 노란우산공제 적립금은 은퇴 시뮬레이터의 비상자금에 더해 반영하세요.' : '퇴직금·DC 예상액은 퇴직 시 IRP로 이전되므로 은퇴 시뮬레이터의 사적연금 잔액에 합산해 반영하세요.'}</li>
+        </ul>
+      </details>
     </div>
   )
 }
