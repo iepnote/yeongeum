@@ -1,3 +1,4 @@
+import { ageAt, bound, derive, validDate } from '../engine/plan'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AssetMix, Holding, IncomeSource, RetirementInput } from '../engine/types'
@@ -31,7 +32,7 @@ interface AppState {
   officialRank: number // 일반직 공무원 계급 (1~9급, preset='official'일 때)
   birthYear: number
   onboarded: boolean // 온보딩 마법사 완료/건너뜀 (F-1.2)
-  nps: { avgIncomeMonthly: number; joinYears: number } // 국민연금 간이 추정 입력 (만원/월, 년)
+  nps: { avgIncomeMonthly: number; firstYear?: number; joinYears: number } // 국민연금 간이 추정 입력 (만원/월, 년)
   spouse: SpouseState // 부부 모드 (F-1.3)
   mutualAid: MutualAidState // 교직원 공제회 (전용 탭)
   mutualAidAsOf: string
@@ -94,8 +95,24 @@ export interface SavedScenario {
   incomeSources: IncomeSource[]
 }
 
+function update(s: AppState, patch: Partial<AppState>) {
+  return { ...patch, ...derive({...s,...patch}) }
+}
+function restore(s: AppState, data: Partial<AppState>) {
+  const r = {...s.retirement,...data.retirement}
+  if (!data.retirement?.birthDate) {
+    r.legacy = true
+    r.linked = false
+    r.birthDate = (data.birthYear ?? s.birthYear) + '-01-01'
+    r.retireDate = ((data.birthYear ?? s.birthYear) + r.startAge) + '-01-01'
+    r.publicToday = r.publicMonthly / (r.inflFactorToRetire || 1)
+    r.publicMode = 'manual'
+  }
+  return {...s,...update(s,{...data,retirement:r})}
+}
+
 export const useStore = create<AppState>()(
-  persist(
+  persist<AppState>(
     (set) => ({
       assets: structuredClone(DEFAULT_ASSETS),
       assetsAsOf: AS_OF_SEED,
@@ -108,18 +125,38 @@ export const useStore = create<AppState>()(
       retirementAsOf: AS_OF_SEED,
       teacher: structuredClone(DEFAULT_TEACHER),
       teacherAsOf: AS_OF_SEED,
-      setAssets: (assets) => set({ assets, assetsAsOf: now() }),
+      setAssets: (assets) => {
+        if(assets.length) set(s=>update(s,{ assets:assets.map(a=>({...a,mu:bound(a.mu,-100,100),vol:bound(a.vol,0,100)})), assetsAsOf: now() }))
+      },
       resetAssets: () =>
-        set({ assets: structuredClone(DEFAULT_ASSETS), init: 1000, monthly: 50, years: 10, assetsAsOf: now() }),
-      setSim: (p) => set({ ...p, simAsOf: now() }),
-      setHoldings: (holdings) => set({ holdings }),
+        set(s=>update(s,{ assets: structuredClone(DEFAULT_ASSETS), assetsAsOf: now() })),
+      setSim: (p) => set(s=>update(s,{ ...p, init:Math.max(0,p.init??s.init), simAsOf: now() })),
+      setHoldings: (holdings) => set(s=>update(s,{ holdings })),
       patchHolding: (i, p) =>
-        set((s) => ({
+        set((s) => update(s,{
           holdings: s.holdings.map((h, j) => (j === i ? { ...h, ...p, asOf: now() } : h)),
         })),
       setRetirement: (p) =>
-        set((s) => ({ retirement: { ...s.retirement, ...p }, retirementAsOf: now() })),
-      setTeacher: (p) => set((s) => ({ teacher: { ...s.teacher, ...p }, teacherAsOf: now() })),
+        set(s => {
+          const r = {...s.retirement,...p}
+          if (p.startAge !== undefined && !p.retireDate) {
+            const y = s.birthYear + Math.round(bound(p.startAge,18,95))
+            // 정년연장 시 원래 퇴직일을 유지해 연장 기간의 이중 합산을 막는다.
+            const base = s.teacher.retireDate
+            const shift = p.startAge - ageAt(r.birthDate??s.birthYear+'-01-01',base)
+            r.retireDate = (+base.slice(0,4)+shift) + base.slice(4)
+            if(!validDate(r.retireDate)) r.retireDate = y + '-03-01'
+          }
+          if (p.publicMonthly !== undefined && !p.publicMode) {
+            r.publicMode='manual'
+            r.publicToday = p.publicMonthly / (p.inflFactorToRetire ?? r.inflFactorToRetire ?? 1)
+          }
+          if (p.reservePool!==undefined && p.aidInPool===undefined) r.aidInPool=Math.min(r.aidInPool??0,Math.max(0,p.reservePool))
+          const teacher = p.retireDate ? {...s.teacher,retireDate:p.retireDate} : s.teacher
+          return update(s,{retirement:r,teacher,retirementAsOf:now()})
+        }),
+      setTeacher: (p) => set(s => update(s,{ teacher:{...s.teacher,...p},teacherAsOf:now(),
+          retirement:p.retireDate ? {...s.retirement,retireDate:p.retireDate} : s.retirement })),
       incomeSources: [],
       incomeSourcesAsOf: AS_OF_SEED,
       scenarios: [],
@@ -136,10 +173,15 @@ export const useStore = create<AppState>()(
       officialRank: 7,
       birthYear: 1970,
       onboarded: false,
-      nps: { avgIncomeMonthly: 300, joinYears: 20 },
+      nps: { firstYear: 2006, avgIncomeMonthly: 300, joinYears: 20 },
       spouse: { enabled: false, isEmployee: false, monthlySalary: 0, publicPensionAnnual: 0, privatePensionAnnual: 0, propertyTaxBase: 0 },
-      setProfile: (p) => set(p),
-      setNps: (p) => set((s) => ({ nps: { ...s.nps, ...p } })),
+      setProfile: (p) => set(s=>{
+        const r = {...s.retirement}
+        if (p.birthYear && p.birthYear>=1900 && p.birthYear<=new Date().getFullYear()) r.birthDate=p.birthYear+'-01-01'
+        if (p.preset && p.preset!==s.preset) Object.assign(r,{publicMode:'manual',publicToday:0,publicStartAge:65})
+        return update(s,{...p,retirement:r})
+      }),
+      setNps: (p) => set((s) => update(s,{ nps: { ...s.nps, ...p } })),
       setSpouse: (p) => set((s) => ({ spouse: { ...s.spouse, ...p } })),
       // accrualRatePct는 변동금리 — The-K 공시 장기저축급여율로 갱신할 것. 분할급여율(payoutRatePct)과 별개
       mutualAid: { queriedTotal: 0, queriedBaseDate: '', monthlyContribution: 30, accrualRatePct: 4.95, payoutYears: 10, payoutRatePct: 3.8 },
@@ -164,16 +206,19 @@ export const useStore = create<AppState>()(
         set((s) => {
           const sc = s.scenarios.find((x) => x.id === id)
           if (!sc) return {}
-          return {
-            retirement: structuredClone(sc.retirement),
+          return update(s,{
+            retirement: {...structuredClone(sc.retirement),linked:false,publicMode:'manual'},
+            teacher: {...s.teacher,retireDate:sc.retirement.retireDate??s.teacher.retireDate},
+            birthYear: Number(sc.retirement.birthDate?.slice(0,4)) || s.birthYear,
             incomeSources: structuredClone(sc.incomeSources),
             retirementAsOf: now(),
             incomeSourcesAsOf: now(),
-          }
+          })
         }),
       deleteScenario: (id) => set((s) => ({ scenarios: s.scenarios.filter((x) => x.id !== id) })),
     }),
-    { name: 'pension-compass-v1' },
+    { name: 'pension-compass-v1', merge: (saved, current) =>
+      saved ? restore(current,saved as Partial<AppState>) : current },
   ),
 )
 
@@ -183,7 +228,7 @@ export function exportJSON(): string {
   return JSON.stringify(
     {
       app: 'pension-compass',
-      schema: 1,
+      schema: 2,
       exportedAt: now(),
       data: {
         assets: s.assets,
@@ -223,21 +268,41 @@ export function exportJSON(): string {
 export function importJSON(text: string): { ok: boolean; error?: string } {
   try {
     const parsed = JSON.parse(text)
+    if (parsed?.schema!==undefined && ![1,2].includes(parsed.schema)) return {ok:false,error:'지원하지 않는 백업 버전입니다.'}
     if (parsed?.app !== 'pension-compass' || !parsed?.data)
       return { ok: false, error: '연금나침반 내보내기 파일이 아닙니다' }
     const d = parsed.data
+    const rowsValid = (rows:Holding[]) => Array.isArray(rows) && rows.every(h=>h && typeof h.name==='string' &&
+      ['eq','safe','trf'].includes(h.cls) && ['IRP','연금저축'].includes(h.acct) && [h.amt,h.sh,h.buy,h.cur].every(v=>Number.isFinite(v) && v>=0))
+    if (!d.holdingsMerge && !rowsValid(d.holdings)) return {ok:false,error:'계좌 정보를 확인하세요.'}
     // 부분 가져오기: 동기화 스크립트가 만든 계좌 단위 병합 파일
     if (d.holdingsMerge) {
       const m = d.holdingsMerge as { acct: Holding['acct']; rows: Holding[] }[]
-      if (!Array.isArray(m)) return { ok: false, error: 'holdingsMerge 구조 오류' }
+      if (!Array.isArray(m) || !m.every(g=>['IRP','연금저축'].includes(g.acct) && rowsValid(g.rows) && g.rows.every(h=>h.acct===g.acct))) return { ok: false, error: 'holdingsMerge 구조 오류' }
       let holdings = useStore.getState().holdings
       for (const g of m) holdings = mergeHoldingsByAccount(holdings, g.acct, g.rows)
-      useStore.setState({ holdings })
+      useStore.getState().setHoldings(holdings)
       return { ok: true }
     }
+    if (!Array.isArray(d.assets) || !d.assets.length || !Array.isArray(d.incomeSources) ||
+      !d.retirement || !Number.isInteger(d.birthYear) || !validDate(d.teacher?.retireDate) ||
+      !validDate(d.teacher?.appointedDate) || !Number.isInteger(d.retirement.startAge) ||
+      d.retirement.startAge<18 || d.retirement.startAge>95 ||
+      !['targetMonthly','inflation','potInitial','privateAnnual','reservePool','publicMonthly','potReturn','endAge','housingMonthly','housingStartAge'].every(k=>Number.isFinite(d.retirement[k])) ||
+      !d.assets.every((a:AssetMix)=>[a.w,a.mu,a.vol].every(Number.isFinite)) ||
+      !Array.isArray(d.scenarios) || !d.scenarios.every((x:SavedScenario)=>x?.retirement && Array.isArray(x.incomeSources)) ||
+      !Number.isFinite(d.years) || d.years<0 || d.years>100 || !Number.isInteger(d.years) ||
+      !Number.isFinite(d.teacher.currentGrade) || !Number.isFinite(d.teacher.allowanceFactor) ||
+      !Number.isFinite(d.monthly) || !Number.isFinite(d.init) || !Number.isFinite(d.retirement.targetMonthly) ||
+      (d.retirement.birthDate!==undefined && !validDate(d.retirement.birthDate)) ||
+      (d.retirement.retireDate!==undefined && !validDate(d.retirement.retireDate)) ||
+      !d.incomeSources.every((x:IncomeSource)=>x && typeof x.label==='string' && Number.isFinite(x.monthlyAmount) && Number.isInteger(x.startAge)) || !d.nps || !d.mutualAid || !d.spouse || !d.extension)
+      return {ok:false,error:'필수 항목이나 날짜, 금액을 확인하세요.'}
     if (!Array.isArray(d.assets) || !Array.isArray(d.holdings) || typeof d.retirement !== 'object')
       return { ok: false, error: '파일 구조가 올바르지 않습니다' }
-    useStore.setState(d)
+    const keys = Object.keys(JSON.parse(exportJSON()).data)
+    const safe = Object.fromEntries(keys.filter(k=>Object.hasOwnProperty.call(d,k)).map(k=>[k,d[k]]))
+    useStore.setState(restore(useStore.getInitialState(),safe))
     return { ok: true }
   } catch {
     return { ok: false, error: 'JSON 파싱 실패' }

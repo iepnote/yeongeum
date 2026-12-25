@@ -1,6 +1,6 @@
 import type { IncomeSource, RetirementInput, Rules } from '../types'
 import { makeRng } from '../simulate/montecarlo'
-import { privatePensionTaxRate } from '../tax/pensionTax'
+import { privatePensionTax } from '../tax/pensionTax'
 import { earnedIncomeAfterDeduction } from '../tax/comprehensive'
 import { netFactorOf } from '../tax/incomeSourceTax'
 import { suspendedPension } from './suspension'
@@ -18,6 +18,10 @@ export interface RetirementRow {
   mutualAid: number // 공제회 분할급여 세후 월 — 차트에서 별도 층
   extra: number // 그 외 추가 수입원 세후 합 (임대·근로·기타)
   suspended: number // 지급정지 감액분 (표시용)
+  potBalance: number
+  reserveBalance: number
+  grossAnnual: number
+  extraDraw: number
   poolDraw: number // 예비 풀 인출 월
 }
 export interface RetirementResult {
@@ -56,7 +60,7 @@ export function simulateRetirement(
   potReturns?: number[],
 ): RetirementResult {
   const publicStart = inp.publicStartAge ?? rules.pensionOpenAge.publicPension
-  const overNet = 1 - rules.tax.privatePension.overLimitRate
+
   let pot = inp.potInitial
   let pool = inp.reservePool
   const rows: RetirementRow[] = []
@@ -75,7 +79,7 @@ export function simulateRetirement(
     // 현재가치(÷ 오늘→은퇴년 배율 ÷ f)로 환산해 판정 후 되돌림 — 문턱 물가연동 가정
     const toToday = f * (inp.inflFactorToRetire ?? 1)
     const suspended =
-      pubBase > 0 && workGross > 0
+      !inp.isNps && pubBase > 0 && workGross > 0
         ? (suspendedPension(
             (pubBase / toToday) * 10000,
             earnedIncomeAfterDeduction((workGross / toToday) * 10000 * 12, rules) / 12,
@@ -86,11 +90,20 @@ export function simulateRetirement(
         : 0
     const pub = pubBase - suspended
     suspendedTotal += suspended * 12
-    pot *= 1 + (potReturns?.[t] ?? inp.potReturn) / 100
+    pot *= Math.max(0, 1 + (potReturns?.[t] ?? inp.potReturn) / 100)
     // 사적연금 개시 전에는 인출 없이 운용만 (개시 나이 미지정 시 은퇴 즉시)
-    const wd = age >= (inp.privateStartAge ?? inp.startAge) ? Math.min(inp.privateAnnual, Math.max(pot, 0)) : 0
+    const opened = age >= Math.max(rules.pensionOpenAge.privatePensionEarliest, inp.privateStartAge ?? inp.startAge)
+    const wd = opened ? Math.min(Math.max(0, inp.privateAnnual), pot) : 0
     pot -= wd
-    let priv = (wd * (1 - privatePensionTaxRate(age, rules))) / 12
+    // 연간 과세 대상 전액을 합산. 1,500만원 경계에서 분리과세 순액이 불연속이다.
+    const net = (gross: number) => {
+      const bill = privatePensionTax(gross * 10000, age, rules, (inp.otherTaxBase ?? 0) * 10000)
+      return gross - (inp.taxChoice === 'estimate' ? bill.tax : bill.separateTax ?? bill.tax) / 10000
+    }
+    const scheduled = net(wd)
+    let priv = scheduled / 12
+    let extraDraw = 0
+    let grossAnnual = wd
     const hpm = age >= inp.housingStartAge ? inp.housingMonthly : 0
     const income = pub + extraPublic + priv + hpm + mutualAid + extra
     const gap = Math.max(0, tgt - income)
@@ -104,16 +117,27 @@ export function simulateRetirement(
       poolDraw = fromPool / 12
       if (fromPool < need) {
         if (poolOutAge === null) poolOutAge = age
-        // 최후 수단: 한도 초과 인출 — 전액 16.5% 과세 근사 (순수령 83.5%)
-        const rest = (need - fromPool) / overNet
-        const extraWd = Math.min(rest, Math.max(pot, 0))
-        pot -= extraWd
-        priv += (extraWd * overNet) / 12
-        if (extraWd < rest && uncoveredAge === null) uncoveredAge = age
+        const required = scheduled + need - fromPool
+        const cap = rules.tax.privatePension.annualLimit / 10000
+        const limit = opened && inp.allowExtra !== false ? wd + pot : wd
+        const edge = Math.max(wd, Math.min(limit, cap))
+        let high = net(edge) >= required || net(edge) >= net(limit) ? edge : limit
+        let low = high > cap ? Math.max(wd, cap) : wd
+        if (net(high) >= required) {
+          for (let j = 0; j < 36; j++) {
+            const mid = (low + high) / 2
+            if (net(mid) >= required) high = mid
+            else low = mid
+          }
+        } else if (uncoveredAge === null) uncoveredAge = age
+        grossAnnual = high
+        pot -= high - wd
+        priv = net(high) / 12
+        extraDraw = priv - scheduled / 12
       }
     }
     if (age === 85) bal85 = Math.max(pool, 0) + Math.max(pot, 0)
-    rows.push({ age, tgt, pub, extraPublic, priv, hpm, mutualAid, extra, suspended, poolDraw })
+    rows.push({ age, tgt, pub, extraPublic, priv, hpm, mutualAid, extra, suspended, poolDraw, extraDraw, grossAnnual, potBalance:Math.max(0,pot), reserveBalance:Math.max(0,pool) })
   }
   return {
     rows,
@@ -143,6 +167,9 @@ export function deflateResult(r: RetirementResult, inp: RetirementInput): Retire
       extra: row.extra / f,
       suspended: row.suspended / f,
       poolDraw: row.poolDraw / f,
+      extraDraw: row.extraDraw / f,
+      potBalance: row.potBalance / f,
+      reserveBalance: row.reserveBalance / f,
     }
   })
   return {
@@ -170,7 +197,7 @@ export function retentionProbability(
   extras: IncomeSource[] = [],
   opts: { runs?: number; potVol?: number; seed?: number } = {},
 ): { probRetained: number; runs: number } {
-  const { runs = 1000, potVol = 10, seed = 12345 } = opts
+  const { runs = 1000, potVol = inp.potVol ?? 10, seed = 12345 } = opts
   const years = inp.endAge - inp.startAge + 1
   const { randn } = makeRng(seed)
   let retained = 0
@@ -179,4 +206,17 @@ export function retentionProbability(
     if (simulateRetirement(inp, rules, extras, seq).uncoveredAge === null) retained++
   }
   return { probRetained: (retained / runs) * 100, runs }
+}
+
+// 동일한 가정에서 목표 금액만 바꾸어 미달이 없는 최대 월액을 찾는다.
+export function affordableMonthly(input:RetirementInput,rules:Rules,sources:IncomeSource[]) {
+  let low=0, high=Math.max(1,input.targetMonthly)
+  const covers=(v:number)=>simulateRetirement({...input,targetMonthly:v},rules,sources).uncoveredAge===null
+  while(high<1e8 && covers(high)) {low=high; high*=2}
+  for(let i=0;i<36;i++) {
+    const mid=(high+low)/2
+    if(covers(mid)) low=mid
+    else high=mid
+  }
+  return low/(input.inflFactorToRetire||1)
 }

@@ -35,6 +35,19 @@ export interface IncomeSource {
 }
 
 export interface RetirementInput {
+  birthDate?: string
+  retireDate?: string
+  publicToday?: number
+  publicMode?: 'manual' | 'teacher' | 'nps'
+  aidInPool?: number
+  linked?: boolean
+  potVol?: number
+  isNps?: boolean
+  taxChoice?: 'separate' | 'estimate'
+  otherTaxBase?: number
+  allowExtra?: boolean
+  demo?: boolean
+  legacy?: boolean
   startAge: number // 은퇴 나이 (63)
   endAge: number // 95
   targetMonthly: number // 목표 생활비 만원/월, startAge(은퇴년) 기준 — 엔진 사용값
@@ -92,6 +105,7 @@ export interface NhisRules {
 }
 
 export interface TeacherPensionRules {
+  transitionRates?: number[]
   accrualRatePerYear: number // 지급률 0.017/년
   contributionRate: number // 일반기여금율 0.09
   serviceYearsCap: number // 재직기간 산입 상한 36년
@@ -128,7 +142,7 @@ export interface Rules {
   pensionOpenAge: { publicPension: number; privatePensionEarliest: number }
   publicPensionNps: {
     aValueMonthly: number // 전체 가입자 평균소득월액 (연 1회 고시)
-    replacementConstant: number // 1.2 (소득대체율 40% 기준)
+    replacementConstant: number // 2026년 이후 가입분 기준
     openAgeByBirthYear: { birthYearFrom: number; age: number }[] // 내림차순
   }
   publicPensionTeacher: TeacherPensionRules

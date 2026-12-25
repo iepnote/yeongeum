@@ -1,4 +1,1 @@
-{
-  "latestYear": 2026,
-  "note": "연금나침반 룰 채널 매니페스트 — 새 연도 룰 배포 시 latestYear 갱신 (앱의 opt-in 버전 체크가 이 파일만 읽음)"
-}
+{"latestYear":2026,"revision":2,"note":"제도 자료 수정 시 revision을 올립니다."}

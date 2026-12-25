@@ -5,7 +5,7 @@ import { extYearsByBirth, simulateExtension } from '../engine/pension/extension'
 import { baseSalaryOf, estimateTeacherPension, gradeAtYear } from '../engine/pension/teacher'
 import { salaryTableFor } from '../rules/salaryTables'
 import { useStore } from '../store/useStore'
-import { retireContext } from './retireContext'
+import { ageAt } from '../engine/plan'
 import { fmt만 } from './fmt'
 
 const RULES = rulesJson as unknown as Rules
@@ -24,7 +24,7 @@ const COHORTS = [
 ]
 
 export function ExtensionCard() {
-  const { teacher, birthYear, preset, officialRank, extension, setExtension, setProfile, retirement, setRetirement, incomeSources, setIncomeSources } = useStore()
+  const { teacher, birthYear, preset, officialRank, extension, setExtension, retirement, setRetirement, incomeSources, setIncomeSources } = useStore()
   const isPublic = preset === 'teacher' || preset === 'official'
   const SALARY = useMemo(() => (isPublic ? salaryTableFor(preset, officialRank) : null), [isPublic, preset, officialRank])
   const est = useMemo(
@@ -40,7 +40,7 @@ export function ExtensionCard() {
         </h2>
         <div className="note">
           현재 보도된 검토안은 <b>공무원·공공기관 우선 적용</b>입니다 (대기업·중견기업은 추후 확대 예정 수준의
-          언급만 있음). 이 계산기는 공무원연금 엔진을 사용하므로, "프리셋 설정" 탭에서 직업 프리셋을 교사 또는
+          언급만 있음). 이 계산기는 공무원연금 엔진을 사용하므로, "공적연금" 탭에서 직업을 교사 또는
           일반직 공무원으로 선택하면 계산됩니다.
         </div>
       </div>
@@ -48,7 +48,7 @@ export function ExtensionCard() {
   }
 
   const retireYear = new Date(teacher.retireDate).getUTCFullYear()
-  const currentRetireAge = retireYear - birthYear
+  const currentRetireAge = ageAt(retirement.birthDate??birthYear+'-01-01',teacher.retireDate)
   const extYears = extYearsByBirth(birthYear)
   // 직전 임금 = 퇴직 시점 호봉의 기준소득월액 (현재 봉급표 평가). 수동값(override)이 있으면 우선
   const lastIncomeAuto = baseSalaryOf(gradeAtYear(teacher, retireYear), SALARY) * est.allowanceFactorUsed
@@ -80,15 +80,10 @@ export function ExtensionCard() {
   // 연장 시나리오를 은퇴 시뮬레이터에 반영: 은퇴 나이·목표 생활비 재동기화(RetirementCard와 동일 방식)·
   // 공적연금 명목 환산·재고용 수입원. 재고용 지급정지는 시뮬레이터가 자체 반영(retirement.ts)하므로 세전 그대로 넘긴다
   const applyToSimulator = () => {
-    const yearsToRetire = Math.max(birthYear + retireAgeExt - new Date().getFullYear(), 0)
-    const f = Math.pow(1 + retirement.inflation / 100, yearsToRetire)
-    const { inflFactor } = retireContext(birthYear, retirement) // 기존 startAge 기준 — 현재가 목표 역산용
-    const targetToday = retirement.targetMonthlyToday ?? Math.round(retirement.targetMonthly / inflFactor)
     setRetirement({
       startAge: retireAgeExt,
-      targetMonthly: Math.round(targetToday * f),
-      inflFactorToRetire: +f.toFixed(4),
-      publicMonthly: Math.round((r.pensionExtMonthly / 10000) * f),
+      publicMode:'manual',
+      publicToday:r.pensionExtMonthly / 10000,
       publicStartAge: r.pensionStartExt,
     })
     const rest = incomeSources.filter((s) => s.id !== 'ext-rehire')
@@ -131,7 +126,7 @@ export function ExtensionCard() {
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
           <label>출생연도</label>
-          <input type="number" step={1} min={1950} max={2000} value={birthYear} onChange={(e) => setProfile({ birthYear: +e.target.value })} />
+          <input type="number" step={1} min={1950} max={2000} value={birthYear} readOnly title="생활비 계획에서 생년월일을 수정하세요" />
         </div>
         <div className="ctl">
           <label>연장 연수 (검토안 자동)</label>
@@ -218,7 +213,7 @@ export function ExtensionCard() {
 
       <div className="controls" style={{ marginBottom: 12 }}>
         <button className="primary" onClick={applyToSimulator}>
-          은퇴 시뮬레이터에 반영 — 은퇴 {retireAgeExt}세 · 공적연금 명목 {fmt만((r.pensionExtMonthly / 10000) * Math.pow(1 + retirement.inflation / 100, Math.max(birthYear + retireAgeExt - new Date().getFullYear(), 0)))}/월 ({r.pensionStartExt}세~)
+          은퇴 시뮬레이터에 반영 — 은퇴 {retireAgeExt}세 · 공적연금 명목 {fmt만((r.pensionExtMonthly / 10000) * Math.pow(1 + retirement.inflation / 100, Math.max(retireYear + extYears - new Date().getFullYear(), 0)))}/월 ({r.pensionStartExt}세~)
           {extension.rehireMonths > 0 ? ' · 재고용은 추가 수입원으로' : ''}
         </button>
         <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>

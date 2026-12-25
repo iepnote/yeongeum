@@ -15,26 +15,24 @@ export function RuleCheck() {
       setLatestYear(null)
       return
     }
-    fetch(MANIFEST_URL)
-      .then((r) => r.json())
-      .then((m: { latestYear?: number }) => setLatestYear(m.latestYear ?? null))
-      .catch(() => setLatestYear(null))
+    const controller = new AbortController()
+    fetch(MANIFEST_URL,{signal:controller.signal,cache:'no-store'})
+      .then((r) => {if(!r.ok)throw Error();return r.json()})
+      .then((m: { latestYear: number; revision?: number }) => setLatestYear(m.latestYear*1000+(m.revision??0)))
+      .catch(() => {if(!controller.signal.aborted)setLatestYear(-1)})
+    return ()=>controller.abort()
   }, [ruleCheckOptIn])
 
-  const outdated = latestYear !== null && latestYear > rulesJson.year
+  const outdated = latestYear !== null && latestYear > rulesJson.year*1000+rulesJson.revision
   return (
     <button
       onClick={() => setRuleCheckOptIn(!ruleCheckOptIn)}
       title="켜면 룰 버전만 온라인으로 확인합니다 (개인정보 전송 없음). 다시 누르면 끔"
       style={outdated ? { color: 'var(--crit)', borderColor: 'var(--crit)' } : undefined}
     >
-      {!ruleCheckOptIn
-        ? `룰 ${rulesJson.year} — 업데이트 확인`
-        : outdated
-          ? `새 룰 ${latestYear} 배포됨 ⚠`
-          : latestYear === rulesJson.year
-            ? `룰 ${rulesJson.year} 최신 ✓`
-            : `룰 ${rulesJson.year} 확인 중…`}
+      {!ruleCheckOptIn ? '계산 기준 업데이트 확인'
+        : latestYear===null ? '확인 중…' : latestYear<0 ? '확인 실패 · 눌러서 끄기'
+        : outdated ? '새 계산 기준이 있습니다' : '앱 배포본과 비교 완료 · 눌러서 끄기'}
     </button>
   )
 }

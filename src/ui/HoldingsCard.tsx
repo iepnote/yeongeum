@@ -33,6 +33,7 @@ export function HoldingsCard() {
 
   return (
     <div className="card">
+      {holdings.some(h=>h.name.includes('구성 미입력'))&&<div className="notice">처음 입력한 계좌 합계는 임시로 현금으로 분류합니다. 위험 비중을 확인하려면 합계 행을 지우고 종목별로 입력하세요.</div>}
       <h2>
         계좌별 보유 현황 · IRP 한도 검사
         <span className="hint">실제 보유 금액을 입력하면 유효 주식 비중과 IRP 위험자산 {limitPct}% 한도를 자동 검사합니다</span>
@@ -185,8 +186,8 @@ export function HoldingsCard() {
         >
           + 행 추가
         </button>
-        <button onClick={() => setHoldings(structuredClone(HOLD_NOW))}>현재 보유(2026-08)로 초기화</button>
-        <button onClick={() => setHoldings(structuredClone(HOLD_PLAN))}>실행안 완료 후 상태로 채우기</button>
+        <button onClick={() => confirm("현재 보유 내역을 예시로 교체할까요?") && setHoldings(structuredClone(HOLD_NOW))}>예시 보유액 불러오기</button>
+        <button onClick={() => confirm("현재 보유 내역을 예시로 교체할까요?") && setHoldings(structuredClone(HOLD_PLAN))}>예시 실행안 불러오기</button>
         <button
           className="primary"
           onClick={async () => {

@@ -98,7 +98,7 @@ export function MutualAidCard() {
         <div className="tile">
           <div className="k">시뮬레이터 반영 상태</div>
           <div className="v" style={{ fontSize: 15, color: existing ? 'var(--good)' : 'var(--muted)' }}>
-            {existing ? `분할급여 ${fmt만(existing.monthlyAmount)}/월 ✓` : '미반영'}
+            {existing ? `분할급여 ${fmt만(existing.monthlyAmount)}/월 ✓` : retirement.aidInPool ? '일시금 반영 중' : '미반영'}
           </div>
           <div className="d">{existing ? `${existing.startAge}~${existing.endAge}세` : '아래 버튼으로 반영'}</div>
         </div>
@@ -108,6 +108,7 @@ export function MutualAidCard() {
           className="primary"
           disabled={fv <= 0}
           onClick={() => {
+            if(retirement.aidInPool) setRetirement({reservePool:Math.max(0,retirement.reservePool-retirement.aidInPool),aidInPool:0})
             const row = {
               id: existing?.id ?? crypto.randomUUID(),
               label: `공제회 분할급여 (총 ${(fv / 10000).toFixed(2)}억)`,
@@ -125,15 +126,18 @@ export function MutualAidCard() {
         <button
           disabled={fv <= 0}
           onClick={() => {
-            if (confirm(`예비 풀을 ${fmt만(fv)}원으로 바꿉니다 (현재 ${fmt만(retirement.reservePool)}원).\nISA 등 다른 예비 자금은 직접 더해 주세요. 분할급여 수입원과 중복 반영하지 마세요.`))
-              setRetirement({ reservePool: Math.round(fv) })
+            const other = Math.max(0,retirement.reservePool-(retirement.aidInPool??0))
+            if(confirm('기존 분할급여를 제거하고 공제회 일시금을 비상자금에 더합니다. 기존 비상자금에 같은 금액이 있으면 먼저 제외하세요.')) {
+              setIncomeSources(incomeSources.filter(x=>x.kind!=='mutual-aid'))
+              setRetirement({reservePool:other+Math.round(fv),aidInPool:Math.round(fv)})
+            }
           }}
         >
-          일시금으로 예비 풀에 반영
+          일시금으로 비상자금에 반영
         </button>
       </div>
       <div className="note">
-        같은 돈을 두 번 쓰지 않도록 주의: <b>분할급여 수입원</b>과 <b>예비 풀 일시금</b> 중 한 가지 방식만 반영하세요.
+        같은 돈을 두 번 쓰지 않도록 주의: <b>분할급여 수입원</b>과 <b>비상자금 일시금</b> 중 한 가지 방식만 반영하세요.
         The-K 추정은 "퇴직 가정" 해약 기준 세후 금액이며, 분할 수령 시 실제 수령액·급여율은 공제회 안내를 우선하세요.
         공제회 급여금은 저율 분리과세로 금융소득 문턱·건보 소득에 포함되지 않습니다.
       </div>

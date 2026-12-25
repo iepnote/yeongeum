@@ -23,10 +23,11 @@ describe('simulateRetirement — 수령기 시뮬레이터 (v4 rtSim 이식, §9
     const off = simulateRetirement(rich, RULES)
     const on = simulateRetirement({ ...rich, sweepSurplus: true }, RULES)
     expect(on.poolEnd).toBeGreaterThan(off.poolEnd)
-    // 기본(잉여 없는 케이스)은 스윕을 켜도 동일 — 기존 동작 불변
+    // 잉여를 모으면 과세 한도 초과 시점이 바뀌어 미달 시점이 늦어진다
     const b1 = simulateRetirement(DEFAULT_RETIREMENT, RULES)
     const b2 = simulateRetirement({ ...DEFAULT_RETIREMENT, sweepSurplus: true }, RULES)
-    expect(b2.uncoveredAge).toBe(b1.uncoveredAge)
+    expect(b1.uncoveredAge).toBe(91)
+    expect(b2.uncoveredAge).toBe(92)
   })
 
   it('privateStartAge: 개시 전에는 인출 없이 운용만 — 개시 후 첫해 인출이 기본 시나리오보다 큼', () => {

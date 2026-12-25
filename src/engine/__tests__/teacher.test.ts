@@ -70,7 +70,7 @@ describe('teacher — 호봉표 엔진 (F-2.2)', () => {
     // 2026년 12개월 10호봉(290만) + 2027년 12개월 11호봉(300만) → 평균 본봉 295만 × 1.35
     expect(e.avgIncomeMonthly).toBeCloseTo(2_950_000 * 1.35, 5)
     expect(e.serviceYears).toBe(2)
-    expect(e.pensionMonthly).toBeCloseTo(2_950_000 * 1.35 * 2 * 0.017, 5) // 135,405
+    expect(e.pensionMonthly).toBe(0) // 10년 미만
   })
 
   it('공단 조회값 보정: 과거 실측 + 미래 모델 혼합 (앨리스 형태)', () => {

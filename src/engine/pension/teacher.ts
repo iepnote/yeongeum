@@ -1,5 +1,5 @@
 // 교사(교육공무원) 프리셋 엔진 (F-2.2, M3)
-// 연금 공식: 연금월액 = 평균기준소득월액 × 재직연수 × 지급률(1.7%/년)
+// 연금 공식: 연금월액 = 평균기준소득월액 × 재직연수 × 기간별 가중 지급률
 // 평균기준소득월액의 재평가(보수인상률 현가화)는 "과거·미래 호봉을 현재 봉급표로 평가"로 근사 —
 // 재평가율 ≈ 봉급 인상률 가정. 잔여 오차는 공단 조회값 보정(calibration)이 흡수한다.
 
@@ -80,7 +80,7 @@ export function gradeAtYear(input: TeacherInput, year: number): number {
 // 재직 구간 [fromIso, toIso)의 기준소득월액 평균 (현재 봉급표 기준, 월수 가중)
 function avgIncomeOver(input: TeacherInput, table: SalaryTable, factor: number, fromIso: string, toIso: string): number {
   const start = ymIndex(fromIso)
-  const end = ymIndex(toIso)
+  const end = ymIndex(toIso) + (new Date(toIso).getUTCDate() > 1 ? 1 : 0)
   if (end <= start) return 0
   let sum = 0
   let m = start
@@ -106,7 +106,9 @@ export function estimateTeacherPension(
   const currentIncomeMonthly = currentBaseSalary * allowanceFactorUsed
   const contributionMonthly = currentIncomeMonthly * rules.contributionRate
 
-  const totalMonths = monthsBetween(input.appointedDate, input.retireDate)
+  // 재직월수는 퇴직 전날이 속한 달을 포함. 공제회 경과월 계산과 구분한다.
+  const totalMonths = input.retireDate > input.appointedDate
+    ? Math.max(0, monthsBetween(input.appointedDate, input.retireDate) + (new Date(input.retireDate).getUTCDate() > 1 ? 1 : 0)) : 0
   const serviceYears = totalMonths / 12
   const countedYears = Math.min(serviceYears, rules.serviceYearsCap)
   const countedMonths = countedYears * 12
@@ -116,21 +118,36 @@ export function estimateTeacherPension(
   const chosenOpenAge = Math.min(Math.max(input.openAgeChosen ?? statutoryOpenAge, statutoryOpenAge - 5), statutoryOpenAge)
   const earlyReduction = 0.05 * (statutoryOpenAge - chosenOpenAge)
 
+  // 2009년 이전 보수월액·개인별 재평가 자료가 없으므로 구간 대용률을 사용한다.
+  function accrual(first: number, last: number) {
+    let result = 0
+    for (let m = first; m < last; m++) {
+      const y = Math.floor((ymIndex(input.appointedDate) + m) / 12)
+      const rate = !rules.transitionRates || y < 2010 ? rules.accrualRatePerYear
+        : y < 2016 ? 0.019 : (rules.transitionRates[y - 2016] ?? 1.7) / 100
+      result += rate / 12
+    }
+    return result
+  }
+  const weight = accrual(0, countedMonths)
+  let amount: number | undefined
   let avgIncomeMonthly: number
   let calibratedByQuery = false
   const cal = input.pensionCalibration
   if (cal && cal.monthlyPension > 0 && cal.basis === 'at-retirement') {
     // 공단이 퇴직 시점까지 재직을 가정해 추정한 값 — 우리 모델보다 정확하므로 그대로 사용
     calibratedByQuery = true
-    avgIncomeMonthly = cal.monthlyPension / (countedYears * rules.accrualRatePerYear)
+    amount = cal.monthlyPension
+    avgIncomeMonthly = weight ? amount / weight : 0
   } else if (cal && cal.monthlyPension > 0 && cal.serviceMonths > 0) {
     calibratedByQuery = true
     // 조회값 역산: 과거 구간의 실측 평균기준소득월액
-    const impliedPastAvg = cal.monthlyPension / ((cal.serviceMonths / 12) * rules.accrualRatePerYear)
+    const impliedPastAvg = cal.monthlyPension / (accrual(0, Math.min(cal.serviceMonths, 432)) || 1)
     const pastMonths = Math.min(cal.serviceMonths, countedMonths)
     const futureMonths = Math.max(countedMonths - pastMonths, 0)
     const modelFutureAvg = avgIncomeOver(input, table, allowanceFactorUsed, cal.queriedAt, input.retireDate)
-    avgIncomeMonthly = (impliedPastAvg * pastMonths + modelFutureAvg * futureMonths) / countedMonths
+    avgIncomeMonthly = (impliedPastAvg * pastMonths + modelFutureAvg * futureMonths) / (countedMonths || 1)
+    amount = impliedPastAvg * accrual(0, pastMonths) + modelFutureAvg * accrual(pastMonths, countedMonths)
   } else {
     avgIncomeMonthly = avgIncomeOver(input, table, allowanceFactorUsed, input.appointedDate, input.retireDate)
   }
@@ -145,7 +162,7 @@ export function estimateTeacherPension(
     contributionMonthly,
     avgIncomeMonthly,
     calibratedByQuery,
-    pensionMonthly: avgIncomeMonthly * countedYears * rules.accrualRatePerYear * (1 - earlyReduction),
+    pensionMonthly: countedMonths < 120 ? 0 : (amount ?? avgIncomeMonthly * weight) * (1 - earlyReduction),
     openAge: chosenOpenAge,
     statutoryOpenAge,
     earlyReductionPct: earlyReduction * 100,

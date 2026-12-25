@@ -63,7 +63,7 @@ export function adviseRetirement(args: {
   }
 
   // 2. 공제회 분할 기간 스캔 (5/10/15/20년) — 총액이 설정된 경우
-  if (mutualAidTotal > 0) {
+  if (mutualAidTotal > 0 && !retirement.aidInPool) {
     const current = incomeSources.find((s) => s.kind === 'mutual-aid')
     const currentYears = current && current.endAge !== null ? current.endAge - current.startAge + 1 : null
     const candidates = [5, 10, 15, 20]
@@ -208,20 +208,20 @@ export function adviseRetirement(args: {
   }
 
   // 4.4 공백기 보조: 주택연금 조기 개시 실계산 — 공제회 분할과의 역할 구분 (시세 입력 시)
-  if (housePrice && housePrice > 0 && retirement.housingMonthly <= 0) {
+  if (housePrice && housePrice > 0 && retirement.housingMonthly <= 0 && retirement.startAge>=55) {
     const hpm = Math.round(estimateHousingPension(housePrice, retirement.startAge, rules))
     if (hpm > 0) {
       const withHp = simulateRetirement({ ...retirement, housingMonthly: hpm, housingStartAge: retirement.startAge }, rules, incomeSources)
       const maSrc = incomeSources.find((s) => s.kind === 'mutual-aid')
       out.push({
         kind: score(withHp) > score(base) ? 'action' : 'info',
-        text: `퇴직 직후 부족분 보조 비교 — 지금 설계(${maSrc ? `공제회 분할 ${Math.round(maSrc.monthlyAmount)}만/월${maSrc.endAge !== null ? `, ${maSrc.endAge - maSrc.startAge + 1}년` : ''}` : '공제회 미반영'} · 주택연금 없음)는 "${ageText(base)}"${base.poolOutAge ? `, 예비 풀 ${base.poolOutAge}세 고갈` : ''}. 주택연금을 ${retirement.startAge}세에 개시하면(시세 ${(housePrice / 10000).toFixed(1)}억 기준 약 ${hpm}만/월, 비과세·종신) "${ageText(withHp)}"${withHp.poolOutAge ? `, 예비 풀 ${withHp.poolOutAge}세 고갈` : ', 예비 풀 유지'}. 공제회 분할은 기간이 유한하고 주택연금은 종신이라 서로 대체재가 아닙니다 — 공백기(${retirement.startAge}~${pubStart - 1}세)만 메우는 데는 분할 단축이 효율적이고, 90세 이후 장수 구간까지 보면 주택연금 조기 개시가 구조적으로 안전합니다.`,
+        text: `퇴직 직후 부족분 보조 비교 — 지금 설계(${maSrc ? `공제회 분할 ${Math.round(maSrc.monthlyAmount)}만/월${maSrc.endAge !== null ? `, ${maSrc.endAge - maSrc.startAge + 1}년` : ''}` : '공제회 미반영'} · 주택연금 없음)는 "${ageText(base)}"${base.poolOutAge ? `, 예비 풀 ${base.poolOutAge}세 고갈` : ''}. 주택연금을 ${retirement.startAge}세에 개시하면(시세 ${(housePrice / 10000).toFixed(1)}억 기준 약 ${hpm}만/월, 비과세·종신) "${ageText(withHp)}"${withHp.poolOutAge ? `, 예비 풀 ${withHp.poolOutAge}세 고갈` : ', 예비 풀 유지'}. 공제회 분할은 기간이 정해져 있고 주택연금은 종신형을 가정합니다. 실제 가입 조건을 확인하세요.`,
       })
     }
   }
 
   // 4.5 재직 중 공제회 납입 증액 테스트 — +20만(온건)과 한도(월 150만 = 2,500구좌)까지 최대 증좌를 실계산
-  if (mutualAidPlan && mutualAidPlan.monthsToRetire > 12 && mutualAidTotal > 0) {
+  if (!retirement.aidInPool && mutualAidPlan && mutualAidPlan.monthsToRetire > 12 && mutualAidTotal > 0) {
     const current = incomeSources.find((s) => s.kind === 'mutual-aid')
     const years = current && current.endAge !== null ? current.endAge - current.startAge + 1 : 10
     const startA = current?.startAge ?? retirement.startAge

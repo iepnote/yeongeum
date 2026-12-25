@@ -69,7 +69,7 @@ export function ReportCard() {
         <div className="v" style={{ fontSize: 15 }}>{gapSummary(result, retirement.endAge)}</div>
         <div className="d">
           목표 {retirement.targetMonthly}만/월({retirement.startAge}세 기준) · 공적 {retirement.publicMonthly}만 · 사적 연{' '}
-          {retirement.privateAnnual}만 · 주택 {retirement.housingMonthly}만 · 예비 풀 {retirement.reservePool.toLocaleString('ko-KR')}만
+          {retirement.privateAnnual}만 · 주택 {retirement.housingMonthly}만 · 비상자금 {retirement.reservePool.toLocaleString('ko-KR')}만
         </div>
       </div>
 
@@ -138,7 +138,7 @@ export function ReportCard() {
       {spouse.enabled &&
         (() => {
           const won = 10000
-          const deflate = 1 / (retirement.inflFactorToRetire ?? 1) // 은퇴년 명목 → 현재가치 (현행 건보 룰과 기준 일치)
+          const deflate = 1 / (retirement.inflFactorToRetire ?? 1) // 퇴직 시점 금액 → 현재가치 (현행 건보 룰과 기준 일치)
           const r = coupleNhis(
             {
               label: '본인',

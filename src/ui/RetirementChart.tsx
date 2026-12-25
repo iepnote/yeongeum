@@ -29,7 +29,7 @@ export function RetirementChart({ result }: { result: RetirementResult }) {
   const maxV = Math.max(...rows.map((x) => Math.max(x.tgt, x.pub + x.extraPublic + x.priv + x.hpm + x.mutualAid + x.extra + x.poolDraw))) * 1.08
   const bw = (W - padL - padR) / n
   const X = (i: number) => padL + bw * i
-  const Y = (v: number) => padT + (H - padT - padB) * (1 - v / maxV)
+  const Y = (v: number) => padT + (H - padT - padB) * (1 - v / Math.max(1,maxV))
   const grid = Array.from({ length: 5 }, (_, g) => (maxV * g) / 4)
   const tpath = rows.map((row, i) => `${i ? 'L' : 'M'}${(X(i) + bw / 2).toFixed(1)},${Y(row.tgt).toFixed(1)}`).join('')
 

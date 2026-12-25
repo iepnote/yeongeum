@@ -8,12 +8,12 @@ const RULES = rulesJson as unknown as Rules
 const N = RULES.nhis
 
 describe('estimateNps — 국민연금 간이 추정 (F-2.3/F-2.4)', () => {
-  it('공식 검증: A=B일 때 20년 → 월 0.1×(A+B), 40년 → 대체율 40%', () => {
+  it('공식 검증: A=B일 때 20년 → 월 0.1075×(A+B), 40년 → 대체율 43%', () => {
     const A = RULES.publicPensionNps.aValueMonthly
     const y20 = estimateNps({ birthYear: 1980, avgIncomeMonthly: A, joinYears: 20 }, RULES)
-    expect(y20.pensionMonthly).toBeCloseTo((1.2 * 2 * A) / 12, 5) // 월 ≈ 0.2A
+    expect(y20.pensionMonthly).toBeCloseTo((1.29 * 2 * A) / 12, 5) // 월 ≈ 0.2A
     const y40 = estimateNps({ birthYear: 1980, avgIncomeMonthly: A, joinYears: 40 }, RULES)
-    expect(y40.pensionMonthly).toBeCloseTo(0.4 * A, 5) // 40년 → 본인 평균소득의 40%
+    expect(y40.pensionMonthly).toBeCloseTo(0.43 * A, 5) // 40년 → 본인 평균소득의 43%
   })
 
   it('가입 10년 미만은 수급 불가(0), 20년 미만은 비례 감액', () => {

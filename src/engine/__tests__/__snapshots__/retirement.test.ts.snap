@@ -235,7 +235,7 @@ exports[`simulateRetirement — 수령기 시뮬레이터 (v4 rtSim 이식, §9 
       "age": 91,
       "hpm": 168,
       "poolDraw": 0,
-      "priv": 317.1,
+      "priv": 211.9,
       "pub": 513.1,
       "tgt": 998.2,
     },
@@ -243,7 +243,7 @@ exports[`simulateRetirement — 수령기 시뮬레이터 (v4 rtSim 이식, §9 
       "age": 92,
       "hpm": 168,
       "poolDraw": 0,
-      "priv": 5,
+      "priv": 0,
       "pub": 525.9,
       "tgt": 1023.2,
     },
@@ -272,6 +272,6 @@ exports[`simulateRetirement — 수령기 시뮬레이터 (v4 rtSim 이식, §9 
       "tgt": 1101.9,
     },
   ],
-  "uncoveredAge": 92,
+  "uncoveredAge": 91,
 }
 `;

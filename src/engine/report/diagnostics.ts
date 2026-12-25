@@ -55,16 +55,17 @@ export function diagnose(inp: DiagnoseInput, rules: Rules): Finding[] {
 
   // ② 사적연금 1,500만 한도 초과
   const privLimit = rules.tax.privatePension.annualLimit / won
+  const firstOver = inp.retirementResult.rows.find(row => row.grossAnnual > privLimit)
   if (inp.retirement.privateAnnual > privLimit)
     f.push({
       id: 'priv-limit', severity: 'crit', title: `사적연금 연 수령이 한도(${fmtMan(privLimit)}) 초과`,
       detail: `연 ${fmtMan(inp.retirement.privateAnnual)} 설정 — 전액 ${rules.tax.privatePension.overLimitRate * 100}% 분리 vs 종합과세 대상 (증액분 실효 ~53%)`,
       action: `연 수령을 ${fmtMan(privLimit)} 이하로 낮추고 부족분은 예비 풀에서 충당 (원칙 §9)`,
     })
-  else if (inp.retirementResult.poolOutAge !== null)
+  else if (firstOver)
     f.push({
-      id: 'priv-limit', severity: 'warn', title: `${inp.retirementResult.poolOutAge}세부터 한도 초과 인출 예상`,
-      detail: '예비 풀 고갈 후 부족분을 사적연금 한도 초과 인출(16.5%)로 충당하게 됨',
+      id: 'priv-limit', severity: 'warn', title: `${firstOver.age}세부터 한도 초과 인출 예상`,
+      detail: '계획한 인출과 생활비 보충 인출을 합한 금액이 연간 과세 기준을 넘습니다.',
       action: '75·80·85세 관문 점검에서 지출 조정 또는 재원 보강 검토 (원칙 §9)',
     })
   else f.push({ id: 'priv-limit', severity: 'ok', title: '사적연금 한도 내 수령 유지', detail: `연 ${fmtMan(inp.retirement.privateAnnual)} ≤ ${fmtMan(privLimit)}, ${inp.retirement.endAge}세까지 초과 인출 없음` })
@@ -210,6 +211,6 @@ export function separateTaxGuide(inp: DiagnoseInput, rules: Rules): TaxTrackItem
 // 갭 분석 요약 (액션 아이템 상단 표시용)
 export function gapSummary(r: RetirementResult, endAge: number): string {
   if (r.uncoveredAge) return `${r.uncoveredAge}세부터 목표 생활비 미달 — 재원 부족`
-  if (r.poolOutAge) return `${r.poolOutAge}세 예비 풀 고갈, 이후 한도 초과 인출로 충당 (${endAge}세까지 목표는 달성)`
+  if (r.poolOutAge) return `${r.poolOutAge}세 예비 풀 고갈, 이후 추가 인출로 충당 (${endAge}세까지 목표는 달성)`
   return `${endAge}세까지 목표 생활비 충당 — 갭 없음`
 }

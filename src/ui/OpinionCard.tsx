@@ -41,7 +41,7 @@ export function OpinionCard() {
   const statusText = base.uncoveredAge
     ? `지금 가정대로면 ${base.uncoveredAge}세부터 목표 생활비가 부족해집니다.`
     : base.poolOutAge
-      ? `목표는 ${retirement.endAge}세까지 채워지지만, 예비 풀이 ${base.poolOutAge}세에 바닥납니다.`
+      ? `목표는 ${retirement.endAge}세까지 채워지지만, 비상자금이 ${base.poolOutAge}세에 바닥납니다.`
       : `지금 가정대로면 ${retirement.endAge}세까지 목표 생활비를 채울 수 있습니다.`
 
   const Section = ({ title, items, color }: { title: string; items: typeof advices; color: string }) =>

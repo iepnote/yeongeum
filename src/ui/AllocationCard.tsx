@@ -7,7 +7,7 @@ export const MIX_COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)']
 
 // 자산 구성 편집 (사적연금 탭 1페이지)
 export function AllocationCard() {
-  const { assets, init, monthly, years, setAssets, setSim, resetAssets } = useStore()
+  const { retirement, setRetirement, assets, init, monthly, years, setAssets, setSim, resetAssets } = useStore()
   const wn = normWeights(assets)
 
   const patch = (i: number, p: Partial<AssetMix>) => setAssets(assets.map((a, j) => (j === i ? { ...a, ...p } : a)))
@@ -22,6 +22,8 @@ export function AllocationCard() {
         자산 구성
         <span className="hint">이름·기대수익률·변동성 수정 가능 · 프리셋으로 상품 교체 · 비중은 자동으로 100% 환산</span>
       </h2>
+      <div className="notice"><label><input type="checkbox" checked={!!retirement.linked} onChange={e=>setRetirement({linked:e.target.checked})}/> 보유 현황에서 시작해 퇴직일까지 자동 계산</label>
+      {retirement.linked?'예상 중앙값을 은퇴 설계에 연결합니다.':'직접 입력 모드 · 은퇴 설계 잔액과 별개입니다.'}</div>
       <div className="allocbar">
         {assets.map((a, i) => (
           <div key={i} style={{ width: `${wn[i] * 100}%`, background: MIX_COLORS[i % 4] }} title={a.name} />
@@ -79,7 +81,7 @@ export function AllocationCard() {
                 <td>
                   <button
                     title="삭제" style={{ padding: '4px 9px' }} disabled={assets.length <= 1}
-                    onClick={() => setAssets(assets.filter((_, j) => j !== i))}
+                    disabled={assets.length===1} onClick={() => setAssets(assets.filter((_, j) => j !== i))}
                   >
                     ✕
                   </button>
@@ -92,7 +94,7 @@ export function AllocationCard() {
       <div className="controls">
         <div className="ctl">
           <label>시작 자산 (만원)</label>
-          <input type="number" step={100} value={init} onChange={(e) => setSim({ init: +e.target.value })} />
+          <input type="number" step={100} disabled={retirement.linked} value={init} onChange={(e) => setSim({ init: +e.target.value })} />
         </div>
         <div className="ctl">
           <label>월 납입 (만원)</label>
@@ -100,12 +102,12 @@ export function AllocationCard() {
         </div>
         <div className="ctl">
           <label>기간 (년): {years}</label>
-          <input type="range" min={1} max={30} value={years} onChange={(e) => setSim({ years: +e.target.value })} />
+          <input type="range" disabled={retirement.linked} min={0} max={Math.max(30,years)} value={years} onChange={(e) => setSim({ years: +e.target.value })} />
         </div>
         <button onClick={() => setAssets([...assets, { name: '새 자산', preset: '직접 입력', w: 10, mu: 7, vol: 12 }])}>
           + 자산 추가
         </button>
-        <button onClick={resetAssets}>원칙 문서 v1 배분으로 초기화</button>
+        <button onClick={resetAssets}>기본 투자 비중 복원</button>
       </div>
       <div className="note">비중·납입을 바꾸면 "시뮬레이션·스트레스" 페이지의 결과가 즉시 반영됩니다. 사적연금은 퇴직 이후 납입이 실효성이 적습니다.</div>
     </div>

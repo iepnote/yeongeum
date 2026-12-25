@@ -99,7 +99,7 @@ describe('diagnose — 경고 6종 (F-9, M5)', () => {
 
   it('갭 분석 요약: 미달 > 고갈 > 갭 없음 우선순위', () => {
     const r = simulateRetirement(DEFAULT_RETIREMENT, RULES)
-    expect(gapSummary(r, 95)).toContain('92세부터 목표 생활비 미달')
+    expect(gapSummary(r, 95)).toContain('91세부터 목표 생활비 미달')
     // 여유 있는 가정: 목표를 낮추면 갭 없음
     const easy = simulateRetirement({ ...DEFAULT_RETIREMENT, targetMonthly: 400 }, RULES)
     expect(gapSummary(easy, 95)).toContain(easy.poolOutAge ? '예비 풀 고갈' : '갭 없음')

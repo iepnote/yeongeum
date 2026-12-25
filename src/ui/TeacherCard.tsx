@@ -29,9 +29,9 @@ export function TeacherCard() {
   return (
     <div className="card">
       <h2>
-        {isOfficial ? '일반직 공무원' : '교사'} 프리셋 — 공무원연금 추정
+        {isOfficial ? '일반직 공무원' : '교사'} · 공무원연금 추정
         <span className="hint">
-          봉급표 {SALARY.year}{isOfficial ? ' (별표 3)' : ''} · 연금월액 = 평균기준소득월액 × 재직연수 × {+(RULES.publicPensionTeacher.accrualRatePerYear * 100).toFixed(3)}% ·
+          봉급표 {SALARY.year}{isOfficial ? ' (별표 3)' : ''} · 재직기간별 지급률 근사 ·
           모든 값 수정 가능
         </span>
       </h2>
@@ -48,11 +48,11 @@ export function TeacherCard() {
         )}
         <div className="ctl">
           <label>임용일</label>
-          <input type="date" value={teacher.appointedDate} onChange={(e) => setTeacher({ appointedDate: e.target.value })} />
+          <input type="date" value={teacher.appointedDate} max={teacher.retireDate} onChange={(e) => {if(e.target.value && e.target.value<teacher.retireDate) setTeacher({ appointedDate: e.target.value })}} />
         </div>
         <div className="ctl">
           <label>퇴직예정일</label>
-          <input type="date" value={teacher.retireDate} onChange={(e) => setTeacher({ retireDate: e.target.value })} />
+          <input type="date" value={teacher.retireDate} min={teacher.appointedDate} onChange={(e) => {if(e.target.value>teacher.appointedDate && +e.target.value.slice(0,4)>=new Date().getFullYear() && +e.target.value.slice(0,4)-birthYear<=95) setTeacher({ retireDate: e.target.value })}} />
         </div>
         <div className="ctl">
           <label>현재 호봉</label>
@@ -154,7 +154,7 @@ export function TeacherCard() {
           <div className="k">예상 연금월액</div>
           <div className="v accent1">{fmt원(est.pensionMonthly)}</div>
           <div className="d">
-            재직 {est.countedYears.toFixed(1)}년 × {+(RULES.publicPensionTeacher.accrualRatePerYear * 100).toFixed(3)}% · {est.openAge}세 개시
+            재직 {Math.round(est.countedYears*12)}개월 · {est.countedYears<10?'10년 미만 · 일반 퇴직연금 제외':'기간별 추정'} · {est.openAge}세 개시
             {est.earlyReductionPct > 0 && <span className="down"> (조기 −{est.earlyReductionPct.toFixed(0)}%)</span>}
           </div>
         </div>
@@ -163,10 +163,10 @@ export function TeacherCard() {
         <button
           className="primary"
           onClick={() =>
-            setRetirement({ publicMonthly: Math.round((est.pensionMonthly / 10000) * inflFactor), publicStartAge: est.openAge })
+            setRetirement({ publicMode:'teacher', publicStartAge: est.openAge })
           }
         >
-          은퇴 시뮬레이터 공적연금에 반영 — 현재가치 {fmt만(est.pensionMonthly / 10000)} → 은퇴년({retireYear}) 명목{' '}
+          {retirement.publicMode==='teacher'?'자동 연결 중':'은퇴 계획에 연결'} — 현재가치 {fmt만(est.pensionMonthly / 10000)} → 은퇴년({retireYear}) 명목{' '}
           {fmt만((est.pensionMonthly / 10000) * inflFactor)}/월 ({est.openAge}세~)
         </button>
         {existingNps && (
@@ -176,11 +176,9 @@ export function TeacherCard() {
         )}
       </div>
       <div className="note">
-        근사 모델입니다: 기준소득월액 ≈ 본봉 × 수당계수, 재평가는 현재 봉급표 평가로 근사(봉급 인상률 ≈ 재평가율 가정),
-        지급률은 {+(RULES.publicPensionTeacher.accrualRatePerYear * 100).toFixed(3)}% 고정 — 보수적 하한(2026년 실제 1.736%, 2035년까지 단계 인하). 평균기준소득이 전체 공무원 평균보다 높으면 소득재분배 차등으로 실제 지급률이 이보다 낮아질 수 있습니다.
-        공단 정식 산식의 소득재분배 요소(지급률 중 1.0%p를 전체 공무원 평균소득 대비 구간별로 차등)는 미반영 —
-        평균소득 근처에서는 오차가 작고, 공단 조회값 보정이 이 차이를 흡수합니다. 정확한 값은 공단 조회를 우선하세요.
-        위 예상 연금월액은 현재가치이며, 반영 버튼이 은퇴년 명목으로 환산해 시뮬레이터에 넣습니다.
+        일반적인 단독 재직을 가정합니다. 2009년 이전은 보수 이력 부재로 1.7% 대용률, 2010~2015년 1.9%, 이후 연도별 지급률을 적용합니다.
+        현재 봉급표로 과거 소득을 근사하며 소득재분배, 특례, 합산 이력은 제외합니다. 공단 조회액은 현재 가치로 입력하세요.
+        퇴직일 변경 시 공단 조회액도 다시 확인하세요.
       </div>
     </div>
   )

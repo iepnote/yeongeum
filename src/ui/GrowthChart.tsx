@@ -21,8 +21,8 @@ export function GrowthChart({ result, scenarioA }: { result: GrowthResult; scena
   const yrs = result.years
   let maxV = result.bands.p95[yrs] * 1.05
   if (scenarioA) maxV = Math.max(maxV, scenarioA.bands.p95[scenarioA.years] * 1.05)
-  const X = (i: number) => padL + (W - padL - padR) * (i / yrs)
-  const Y = (v: number) => padT + (H - padT - padB) * (1 - v / maxV)
+  const X = (i: number) => padL + (W - padL - padR) * (i / Math.max(1,yrs))
+  const Y = (v: number) => padT + (H - padT - padB) * (1 - v / Math.max(1,maxV))
   const path = (arr: number[]) => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('')
   const area = (top: number[], bot: number[]) =>
     path(top) +
@@ -41,7 +41,7 @@ export function GrowthChart({ result, scenarioA }: { result: GrowthResult; scena
 
   const aPath = scenarioA
     ? scenarioA.bands.p50
-        .map((v, i) => `${i ? 'L' : 'M'}${(padL + (W - padL - padR) * (i / scenarioA.years)).toFixed(1)},${Y(v).toFixed(1)}`)
+        .map((v, i) => `${i ? 'L' : 'M'}${(padL + (W - padL - padR) * (i / Math.max(1,scenarioA.years))).toFixed(1)},${Y(v).toFixed(1)}`)
         .join('')
     : null
 

@@ -10,9 +10,9 @@ const RULES = rulesJson as unknown as Rules
 
 // 회사원·자영업 프리셋 (F-2.3/F-2.4) — 국민연금 간이 추정 + 시뮬레이터 주입
 export function NpsCard() {
-  const { preset, birthYear, nps, setNps, setProfile, setRetirement, retirement } = useStore()
+  const { preset, birthYear, nps, setNps, setRetirement, retirement } = useStore()
   const est = useMemo(
-    () => estimateNps({ birthYear, avgIncomeMonthly: nps.avgIncomeMonthly * 10000, joinYears: nps.joinYears }, RULES),
+    () => estimateNps({firstYear:nps.firstYear, birthYear, avgIncomeMonthly: nps.avgIncomeMonthly * 10000, joinYears: nps.joinYears }, RULES),
     [birthYear, nps],
   )
   const pensionMan = est.pensionMonthly / 10000
@@ -21,15 +21,15 @@ export function NpsCard() {
   return (
     <div className="card">
       <h2>
-        {preset === 'employee' ? '회사원' : '자영업'} 프리셋 — 국민연금 간이 추정
+        {preset === 'employee' ? '회사원' : '자영업'} · 국민연금 간이 추정
         <span className="hint">
           공단(내연금) 조회값이 있으면 그 값을 직접 은퇴 시뮬레이터에 넣는 것을 우선하세요 · 이 추정은 미조회 시 자리값
         </span>
       </h2>
       <div className="controls" style={{ marginBottom: 14 }}>
         <div className="ctl">
-          <label>출생연도</label>
-          <input type="number" step={1} value={birthYear} onChange={(e) => setProfile({ birthYear: +e.target.value })} />
+          <label>첫 가입연도 · 연속 가입 가정</label>
+          <input type="number" step={1} min={1988} defaultValue={nps.firstYear??2026} onBlur={e=>setNps({firstYear:Math.min(2100,Math.max(1988,+e.target.value))})} />
         </div>
         <div className="ctl">
           <label>{preset === 'employee' ? '월평균 소득 (만, 세전)' : '월평균 소득월액 (만, 신고 기준)'}</label>
@@ -58,13 +58,13 @@ export function NpsCard() {
         </div>
       </div>
       <div className="controls">
-        <button className="primary" disabled={pensionMan <= 0} onClick={() => setRetirement({ publicMonthly: Math.round(pensionMan * inflFactor) })}>
-          은퇴 시뮬레이터 공적연금에 반영 — 현재가치 {fmt만(pensionMan)} → 은퇴년({retireYear}) 명목 {fmt만(pensionMan * inflFactor)}/월
+        <button className="primary" disabled={pensionMan <= 0} onClick={() => setRetirement({ publicMode:'nps',publicStartAge:est.openAge })}>
+          {retirement.publicMode==='nps'?'자동 연결 중':'은퇴 계획에 연결'} — 현재가치 {fmt만(pensionMan)} → 은퇴년({retireYear}) 명목 {fmt만(pensionMan * inflFactor)}/월
         </button>
       </div>
       <div className="note">
-        간이식: 기본연금액 = 1.2 × (A값 + 본인 평균소득) × 가입기간 보정 — 실제 산정(재평가율·크레딧 등)과 다를 수
-        있습니다. {preset === 'self' ? '자영업(지역가입)은 신고 소득월액 기준이며, 노란우산공제 적립금은 은퇴 시뮬레이터의 예비 풀에 더해 반영하세요.' : '퇴직금·DC 예상액은 퇴직 시 IRP로 이전되므로 은퇴 시뮬레이터의 사적연금 잔액에 합산해 반영하세요.'}
+        첫 가입연도 1월부터 연속 가입으로 가정합니다. 2025.12~2026.11 지급사유 기준 A값을 고정하고 2026년 이후 가입분에는 1.29를 적용합니다. — 실제 산정(재평가율·크레딧 등)과 다를 수
+        있습니다. {preset === 'self' ? '자영업(지역가입)은 신고 소득월액 기준이며, 노란우산공제 적립금은 은퇴 시뮬레이터의 비상자금에 더해 반영하세요.' : '퇴직금·DC 예상액은 퇴직 시 IRP로 이전되므로 은퇴 시뮬레이터의 사적연금 잔액에 합산해 반영하세요.'}
       </div>
     </div>
   )
