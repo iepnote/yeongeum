@@ -31,6 +31,23 @@ describe('adviseRetirement — 종합 의견 (규칙 기반)', () => {
     })
     const bestY = scores.reduce((p, c) => (c.s > p.s || (c.s === p.s && c.retained > p.retained) ? c : p)).y
     expect(rec.text).toContain(`${bestY}년 분할`)
+    // 화면용 제목과 효과(미달 시작 나이의 전후)는 본문을 파싱하지 않고 따로 싣는다
+    expect(rec.title).toBe(`공제회 분할급여를 ${bestY}년 분할로 반영하기`)
+    const age = (r: ReturnType<typeof simulateRetirement>) => (r.uncoveredAge ? `${r.uncoveredAge}세` : '미달 없음')
+    const before = age(simulateRetirement(DEFAULT_RETIREMENT, RULES, []))
+    const bestSrc: IncomeSource = { id: 't', label: '', kind: 'mutual-aid', monthlyAmount: annuityMonthly(total, 3.8, bestY), startAge: 63, endAge: 62 + bestY, inflationLinked: false }
+    const after = age(simulateRetirement(DEFAULT_RETIREMENT, RULES, [bestSrc]))
+    expect(rec.effect).toEqual(before === after ? undefined : { label: '목표 미달 시작', from: before, to: after })
+  })
+
+  it('모든 의견에 한 줄 제목이 있다 (접힌 상태에서 보이는 유일한 글)', () => {
+    const a = adviseRetirement({ retirement: { ...DEFAULT_RETIREMENT, privateAnnual: 1000 }, incomeSources: [], mutualAidTotal: 18200, payoutRatePct: 3.8, rules: RULES, housePrice: 150000 })
+    expect(a.length).toBeGreaterThan(5)
+    for (const x of a) {
+      expect(x.title.trim().length, x.text.slice(0, 20)).toBeGreaterThan(0)
+      expect(x.title.length, x.title).toBeLessThanOrEqual(45)
+      if (x.effect) expect(x.effect.from).not.toBe(x.effect.to)
+    }
   })
 
   it('사적연금: 한도 미만이면 증액 효과를 직접 비교해 개선 시에만 제안, 한도면 양호', () => {
