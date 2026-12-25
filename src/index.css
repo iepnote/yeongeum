@@ -1,4 +1,4 @@
-/* 스톤 앰버 팔레트 (1.0.2) — 따뜻한 종이색 바탕, 먹색 버튼, 앰버는 강조·주의에만.
+/* 스톤 앰버 팔레트 (1.0.3: 차트의 공적연금 층을 먹색에서 웜 그레이로) — 따뜻한 종이색 바탕, 먹색 버튼, 앰버는 강조·주의에만.
    --s1…--s6은 차트 전용. 버튼은 --btn, 강조 글자는 --accent, 주의는 --warn을 쓴다.
    다크 값은 OS 설정용과 수동 지정용 두 블록에 똑같이 둔다. */
 :root{
@@ -8,7 +8,7 @@
   --grid:#e7e2d9; --axis:#a8a198; --border:#e7e2d9;
   --btn:#1c1917; --on-btn:#ffffff; --accent:#9a4b08; --warn:#9a4b08;
   --hero:#1c1917; --hero-muted:#c4bdb3; --meter:#f2b05e;
-  --s1:#1c1917; --s1b:#a8a29e; --s2:#d9902f; --s3:#57534e; --s4:#c9bfae; --s5:#6b8299; --s6:#a3b072;
+  --s1:#a69d91; --s1b:#d6cfc4; --s2:#d9902f; --s3:#57534e; --s4:#c7a08a; --s5:#6b8299; --s6:#a3b072;
   --band1:rgba(28,25,23,0.06); --band2:rgba(28,25,23,0.13);
   --good:#17754a; --crit:#b42318;
   --focus:#9a4b08;
@@ -21,7 +21,7 @@
     --grid:#322e29; --axis:#8a847c; --border:#322e29;
     --btn:#f5f3ef; --on-btn:#1c1917; --accent:#f2b05e; --warn:#f2b05e;
     --hero:#292524; --hero-muted:#c4bdb3; --meter:#f2b05e;
-    --s1:#d6d3d1; --s1b:#78716c; --s2:#f2b05e; --s3:#a8a29e; --s4:#5f5952; --s5:#8fa8bf; --s6:#7f8f55;
+    --s1:#8f877c; --s1b:#5e5850; --s2:#f2b05e; --s3:#c4bdb3; --s4:#b08a76; --s5:#8fa8bf; --s6:#7f8f55;
     --band1:rgba(245,243,239,0.08); --band2:rgba(245,243,239,0.16);
     --good:#6fd59b; --crit:#ff8f80;
     --focus:#f2b05e;
@@ -34,7 +34,7 @@
   --grid:#322e29; --axis:#8a847c; --border:#322e29;
   --btn:#f5f3ef; --on-btn:#1c1917; --accent:#f2b05e; --warn:#f2b05e;
   --hero:#292524; --hero-muted:#c4bdb3; --meter:#f2b05e;
-  --s1:#d6d3d1; --s1b:#78716c; --s2:#f2b05e; --s3:#a8a29e; --s4:#5f5952; --s5:#8fa8bf; --s6:#7f8f55;
+  --s1:#8f877c; --s1b:#5e5850; --s2:#f2b05e; --s3:#c4bdb3; --s4:#b08a76; --s5:#8fa8bf; --s6:#7f8f55;
   --band1:rgba(245,243,239,0.08); --band2:rgba(245,243,239,0.16);
   --good:#6fd59b; --crit:#ff8f80;
   --focus:#f2b05e;

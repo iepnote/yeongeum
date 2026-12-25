@@ -86,7 +86,7 @@ export function RetirementChart({ result }: { result: RetirementResult }) {
             </g>
           )
         })}
-        <path d={tpath} fill="none" stroke="var(--axis)" strokeWidth={2} strokeDasharray="4 3" />
+        <path d={tpath} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="4 3" />
         <line x1={padL} x2={W - padR} y1={Y(0)} y2={Y(0)} stroke="var(--axis)" strokeWidth={1} />
       </svg>
       {hover &&

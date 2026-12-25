@@ -237,7 +237,7 @@ export function RetirementCard() {
           비상자금 인출
         </span>
         <span>
-          <span className="sw" style={{ background: 'var(--axis)' }} />
+          <span className="sw" style={{ background: 'var(--ink)' }} />
           목표 생활비 ({realView ? '실질' : '명목'})
         </span>
       </div>

@@ -59,7 +59,7 @@ export function SimulationCard() {
         <GrowthChart result={result} scenarioA={scenarioA} />
         <div className="legend" style={{ marginTop: 8 }}>
           <span>
-            <span className="sw" style={{ background: 'var(--s1)' }} />
+            <span className="sw" style={{ background: 'var(--ink)' }} />
             현재안 중앙값
           </span>
           {scenarioA && (

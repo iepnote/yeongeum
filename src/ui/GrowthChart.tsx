@@ -86,7 +86,7 @@ export function GrowthChart({ result, scenarioA }: { result: GrowthResult; scena
         <path d={area(result.bands.p75, result.bands.p25)} fill="var(--band2)" />
         <path d={path(result.bands.principal)} fill="none" stroke="var(--axis)" strokeWidth={2} strokeDasharray="2 4" />
         {aPath && <path d={aPath} fill="none" stroke="var(--s2)" strokeWidth={2} strokeDasharray="6 4" />}
-        <path d={path(result.bands.p50)} fill="none" stroke="var(--s1)" strokeWidth={2.5} />
+        <path d={path(result.bands.p50)} fill="none" stroke="var(--ink)" strokeWidth={2.5} />
         <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="var(--axis)" strokeWidth={1} />
         {hover && <line x1={X(hover.i)} x2={X(hover.i)} y1={padT} y2={H - padB} stroke="var(--axis)" strokeWidth={1} />}
       </svg>
