@@ -174,7 +174,7 @@ export function RetirementCard() {
         </div>
         <div className="tile">
           <div className="k">{retirement.endAge}세 생활비 충족 비율</div>
-          <div className="v" style={{ color: retention.probRetained >= 80 ? 'var(--good)' : retention.probRetained >= 60 ? 'var(--s4)' : 'var(--crit)' }}>
+          <div className="v" style={{ color: retention.probRetained >= 80 ? 'var(--good)' : retention.probRetained >= 60 ? 'var(--warn)' : 'var(--crit)' }}>
             {retention.probRetained.toFixed(1)}%
           </div>
           <div className="d">

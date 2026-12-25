@@ -37,7 +37,7 @@ export function OpinionCard() {
   const goods = advices.filter((a) => a.kind === 'good')
   const infos = advices.filter((a) => a.kind === 'info')
 
-  const statusColor = base.uncoveredAge ? 'var(--crit)' : base.poolOutAge ? 'var(--s4)' : 'var(--good)'
+  const statusColor = base.uncoveredAge ? 'var(--crit)' : base.poolOutAge ? 'var(--warn)' : 'var(--good)'
   const statusText = base.uncoveredAge
     ? `지금 가정대로면 ${base.uncoveredAge}세부터 목표 생활비가 부족해집니다.`
     : base.poolOutAge
@@ -72,7 +72,7 @@ export function OpinionCard() {
           {retirement.endAge}세까지 유지 확률 {retention.probRetained.toFixed(0)}% (수익률 변동 반영 시)
         </div>
       </div>
-      <Section title="이렇게 바꿔보세요" items={actions} color="var(--s1)" />
+      <Section title="이렇게 바꿔보세요" items={actions} color="var(--accent)" />
       <Section title="잘 되어 있어요" items={goods} color="var(--good)" />
       <Section title="알아두세요" items={infos} color="var(--muted)" />
       <div className="note">

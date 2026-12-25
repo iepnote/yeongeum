@@ -111,7 +111,7 @@ export function GrowthChart({ result, scenarioA }: { result: GrowthResult; scena
           {scenarioA && hover.i <= scenarioA.years && (
             <>
               <br />
-              <span style={{ color: 'var(--s2)' }}>
+              <span style={{ color: 'var(--accent)' }}>
                 기준안 A <b>{fmt억(scenarioA.bands.p50[hover.i])}</b>
               </span>
             </>

@@ -1,36 +1,43 @@
-/* Apple 디자인 시스템 적용 (DESIGN-apple.md) — 단일 액센트 Action Blue, 파치먼트 캔버스, 헤어라인, 무그림자 */
+/* 스톤 앰버 팔레트 (1.0.2) — 따뜻한 종이색 바탕, 먹색 버튼, 앰버는 강조·주의에만.
+   --s1…--s6은 차트 전용. 버튼은 --btn, 강조 글자는 --accent, 주의는 --warn을 쓴다.
+   다크 값은 OS 설정용과 수동 지정용 두 블록에 똑같이 둔다. */
 :root{
-  color-scheme: light;
-  --surface:#ffffff; --page:#f5f5f7;
-  --ink:#1d1d1f; --ink2:#333333; --muted:#7a7a7a;
-  --grid:#e0e0e0; --axis:#a1a1a6; --border:#e0e0e0;
-  --s1:#0066cc; --s1b:#69a9e8; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#7b5cd6; --s6:#c9366f;
-  --band1:rgba(0,102,204,0.12); --band2:rgba(0,102,204,0.24);
-  --good:#1a7f37; --crit:#d03b3b;
-  --focus:#0071e3;
+  color-scheme: light; accent-color: var(--accent);
+  --surface:#ffffff; --page:#f6f4ef;
+  --ink:#1c1917; --ink2:#44403c; --muted:#625b53;
+  --grid:#e7e2d9; --axis:#a8a198; --border:#e7e2d9;
+  --btn:#1c1917; --on-btn:#ffffff; --accent:#9a4b08; --warn:#9a4b08;
+  --hero:#1c1917; --hero-muted:#c4bdb3; --meter:#f2b05e;
+  --s1:#1c1917; --s1b:#a8a29e; --s2:#d9902f; --s3:#57534e; --s4:#c9bfae; --s5:#6b8299; --s6:#a3b072;
+  --band1:rgba(28,25,23,0.06); --band2:rgba(28,25,23,0.13);
+  --good:#17754a; --crit:#b42318;
+  --focus:#9a4b08;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme: dark;
-    --surface:#1d1d1f; --page:#000000;
-    --ink:#f5f5f7; --ink2:#cccccc; --muted:#86868b;
-    --grid:#333336; --axis:#48484c; --border:#333336;
-    --s1:#2997ff; --s1b:#7cc0ff; --s2:#d95926; --s3:#1baf7a; --s4:#c98500; --s5:#9a7ff0; --s6:#f0679b;
-    --band1:rgba(41,151,255,0.16); --band2:rgba(41,151,255,0.30);
-    --good:#30d158; --crit:#ff6961;
-    --focus:#2997ff;
+    --surface:#1b1917; --page:#0f0e0c;
+    --ink:#f5f3ef; --ink2:#d6d3d1; --muted:#a8a198;
+    --grid:#322e29; --axis:#8a847c; --border:#322e29;
+    --btn:#f5f3ef; --on-btn:#1c1917; --accent:#f2b05e; --warn:#f2b05e;
+    --hero:#292524; --hero-muted:#c4bdb3; --meter:#f2b05e;
+    --s1:#d6d3d1; --s1b:#78716c; --s2:#f2b05e; --s3:#a8a29e; --s4:#5f5952; --s5:#8fa8bf; --s6:#7f8f55;
+    --band1:rgba(245,243,239,0.08); --band2:rgba(245,243,239,0.16);
+    --good:#6fd59b; --crit:#ff8f80;
+    --focus:#f2b05e;
   }
 }
-/* 수동 다크 지정 (OS 설정과 무관) — 위 블록과 동일 값 */
 :root[data-theme="dark"]{
   color-scheme: dark;
-  --surface:#1d1d1f; --page:#000000;
-  --ink:#f5f5f7; --ink2:#cccccc; --muted:#86868b;
-  --grid:#333336; --axis:#48484c; --border:#333336;
-  --s1:#2997ff; --s1b:#7cc0ff; --s2:#d95926; --s3:#1baf7a; --s4:#c98500; --s5:#9a7ff0; --s6:#f0679b;
-  --band1:rgba(41,151,255,0.16); --band2:rgba(41,151,255,0.30);
-  --good:#30d158; --crit:#ff6961;
-  --focus:#2997ff;
+  --surface:#1b1917; --page:#0f0e0c;
+  --ink:#f5f3ef; --ink2:#d6d3d1; --muted:#a8a198;
+  --grid:#322e29; --axis:#8a847c; --border:#322e29;
+  --btn:#f5f3ef; --on-btn:#1c1917; --accent:#f2b05e; --warn:#f2b05e;
+  --hero:#292524; --hero-muted:#c4bdb3; --meter:#f2b05e;
+  --s1:#d6d3d1; --s1b:#78716c; --s2:#f2b05e; --s3:#a8a29e; --s4:#5f5952; --s5:#8fa8bf; --s6:#7f8f55;
+  --band1:rgba(245,243,239,0.08); --band2:rgba(245,243,239,0.16);
+  --good:#6fd59b; --crit:#ff8f80;
+  --focus:#f2b05e;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 body{
@@ -48,10 +55,10 @@ h2 .hint{font-weight:400; font-size:12px; letter-spacing:0; color:var(--muted); 
 .tabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
 .tabs.main{margin-top:10px;}
 .tabs button{border:none; background:none; border-radius:9999px; padding:9px 18px; font-weight:600; letter-spacing:-0.2px; color:var(--ink2);}
-.tabs button.active{color:#fff; background:var(--s1);}
+.tabs button.active{color:var(--on-btn); background:var(--btn);}
 .tabs.sub{margin-bottom:10px;}
 .tabs.sub button{font-size:13px; font-weight:400; padding:7px 14px; border:1px solid var(--grid); background:var(--surface); color:var(--ink);}
-.tabs.sub button.active{border-color:var(--s1); color:var(--s1); background:var(--surface); font-weight:600;}
+.tabs.sub button.active{border-color:var(--ink); color:var(--ink); background:var(--surface); font-weight:600;}
 .badge{display:inline-block; font-size:11.5px; font-weight:600; color:var(--ink2); border:1px solid var(--grid); border-radius:999px; padding:2px 10px; margin-left:6px; vertical-align:2px;}
 /* ── 배분 바 ── */
 .allocbar{display:flex; height:34px; border-radius:6px; overflow:hidden; margin:8px 0 10px;}
@@ -71,7 +78,7 @@ input[type=text], input[type=number], input[type=date], select{
 }
 input:focus-visible, select:focus-visible{outline:2px solid var(--focus); outline-offset:1px;}
 input[type=number]{width:74px; text-align:right;}
-input[type=range]{width:110px; accent-color:var(--s1); vertical-align:middle;}
+input[type=range]{width:110px; accent-color:var(--accent); vertical-align:middle;}
 .wpct{display:inline-block; width:44px; text-align:right; font-variant-numeric:tabular-nums; font-weight:600;}
 .controls{display:flex; flex-wrap:wrap; gap:18px; align-items:flex-end; margin-top:14px;}
 .ctl label{display:block; font-size:11.5px; color:var(--muted); font-weight:600; margin-bottom:4px;}
@@ -80,7 +87,7 @@ button{
   border-radius:9999px; border:1px solid var(--grid); background:var(--surface); color:var(--ink);
   cursor:pointer; transition:transform .12s ease;
 }
-button.primary{background:var(--s1); border-color:var(--s1); color:#fff;}
+button.primary{background:var(--btn); border-color:var(--btn); color:var(--on-btn);}
 button:hover{filter:brightness(0.97);}
 button:active{transform:scale(0.95);}
 button:focus-visible{outline:2px solid var(--focus); outline-offset:2px;}
@@ -105,21 +112,8 @@ svg text{font-family:inherit;}
 .stressout .big{font-size:16px; font-weight:700;}
 .cmp td{font-variant-numeric:tabular-nums;}
 .note{font-size:11.5px; color:var(--muted); margin-top:10px;}
-.accent1{color:var(--s1);} .down{color:var(--crit); font-weight:700;} .up{color:var(--good); font-weight:700;}
-/* ── 요약 홈: 애플식 풀블리드 타일 (색 전환이 구분선, 무보더·무그림자) ── */
+.accent1{color:var(--ink);} .down{color:var(--crit); font-weight:700;} .up{color:var(--good); font-weight:700;}
 html{overflow-x:hidden;}
-.hero-stack{width:100vw; margin-left:calc(50% - 50vw); margin-bottom:16px;}
-.hero-tile{padding:64px 24px 56px; text-align:center; background:var(--surface); color:var(--ink);}
-.hero-tile .hero-label{font-size:21px; font-weight:600; letter-spacing:0.2px; color:var(--muted);}
-.hero-tile .hero-value{font-size:48px; font-weight:600; letter-spacing:-0.4px; line-height:1.07; margin:10px 0 6px; font-variant-numeric:tabular-nums;}
-.hero-tile .hero-sub{font-size:17px; letter-spacing:-0.2px; color:var(--ink2); margin-bottom:20px;}
-.hero-tile.parchment{background:var(--page);}
-.hero-tile.dark{background:#272729; color:#fff;}
-.hero-tile.dark .hero-sub{color:#cccccc;}
-.hero-tile.dark .hero-label{color:#98989d;}
-.hero-tile.dark2{background:#2a2a2c; color:#fff;}
-.hero-tile.dark2 .hero-sub{color:#cccccc;}
-.hero-tile.dark2 .hero-label{color:#98989d;}
 /* ── 모바일 (백로그 4): 하단 고정 탭 + 컴팩트 레이아웃 ── */
 @media (max-width: 640px){
   body{padding:12px 10px 72px;}
@@ -137,9 +131,6 @@ html{overflow-x:hidden;}
   .tiles{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));}
   .tile .v{font-size:16.5px;}
   input[type=range]{width:80px;}
-  .hero-tile{padding:44px 16px 40px;}
-  .hero-tile .hero-value{font-size:34px;}
-  .hero-tile .hero-sub{font-size:14px;}
 }
 /* ── 인쇄(PDF): 진단 리포트만 출력 ── */
 @media print {
@@ -150,15 +141,11 @@ html{overflow-x:hidden;}
 }
 
 /* v1 · 생활비 중심의 공통 레이아웃 */
-:root {--page:#f4f6fa;--border:#dfe5ef;--muted:#58677e;--s1:#2658d9;--ink:#16263e;--good:#087664}
-:root[data-theme=dark]{--page:#101721;--surface:#192334;--muted:#a6b5cb;--border:#31435b}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#101721;--surface:#192334;--muted:#a6b5cb;--border:#31435b}}
 body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
 button,summary,input,select{font:inherit}
 button,summary{cursor:pointer}
 button,.tabs button,summary{min-height:44px}
 button{border-radius:12px;font-size:14px}
-button.primary,.tabs.main button.active{background:#2554ce;color:white}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 button:disabled{opacity:.6;cursor:default}
 .topbar,.actions,.line,.dashHead,.notice,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -169,7 +156,7 @@ button:disabled{opacity:.6;cursor:default}
 .tabs.sub button{font-weight:600}
 .settings{position:relative;font-size:14px;z-index:19}
 .settings>summary{display:flex;align-items:center;color:var(--ink2);padding:0 8px}
-.menu{position:absolute;right:0;top:100%;display:grid;gap:6px;width:min(292px,90vw);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:0 14px 60px #12233c25;max-height:70dvh;overflow:auto}
+.menu{position:absolute;right:0;top:100%;display:grid;gap:6px;width:min(292px,90vw);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:0 14px 60px #1c191725;max-height:70dvh;overflow:auto}
 .menu .card{position:static!important;width:100%!important;padding:10px}
 .menu button{text-align:left}
 .notice{padding:12px 16px;background:var(--band1);border-radius:14px;margin:0 0 18px;flex-wrap:wrap}
@@ -177,24 +164,29 @@ button:disabled{opacity:.6;cursor:default}
 .dashHead{margin-bottom:18px}
 .dashHead h1{font-size:clamp(20px,3vw,28px);letter-spacing:-.8px}
 .dashHead h2{margin:0;font-size:21px}
-.eyebrow{font-size:13px;color:var(--s1);font-weight:700;margin:0 0 4px}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:700;margin:0 0 4px}
 .overview,.quick{display:grid;gap:14px;margin-bottom:16px;grid-template-columns:1.15fr 1fr}
 .overview .card{margin:0}
-.focusBox{background:linear-gradient(125deg,#163268,#2353b3);color:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center}
-.focusBox h2{color:#e2edff;margin:0;font-size:16px}
+.focusBox{background:var(--hero);color:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center}
+.focusBox h2{color:var(--hero-muted);margin:0;font-size:16px}
 .focusBox strong{font-size:clamp(30px,4vw,40px);letter-spacing:-1px;margin:2px 0 6px}
-.focusBox small{color:#d5e5ff;margin-top:20px}
-.meter,progress{border-radius:10px;overflow:hidden;background:#ffffff38;height:9px;margin:16px 0;width:100%;accent-color:#2658d9}
-.meter div{background:#86e9ce;height:100%;border-radius:10px}
+.focusBox small{color:var(--hero-muted);margin-top:20px}
+.meter,progress{border-radius:10px;overflow:hidden;background:#ffffff2e;height:9px;margin:16px 0;width:100%;accent-color:var(--accent)}
+.meter div{background:var(--meter);height:100%;border-radius:10px}
+/* progress에 배경을 주면 브라우저 기본 초록 막대가 나오므로 직접 칠한다 */
+progress{background:var(--grid);border:0}
+progress::-webkit-progress-bar{background:var(--grid)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
 .line{padding:5px 0;font-size:14px;font-variant-numeric:tabular-nums}
 .divide{margin-top:9px;padding-top:12px;border-top:1px solid var(--border)}
 .quick{grid-template-columns:repeat(3,1fr)}
 .quick button,.nextStep{background:var(--surface);border:1px solid var(--border);text-align:left;padding:18px 20px;border-radius:18px;color:var(--ink2);font-weight:500}
 .quick b{display:block;font-size:22px;color:var(--ink);margin:3px 0}
-.quick button:hover,.nextStep:hover{border-color:var(--s1);background:var(--band1)}
+.quick button:hover,.nextStep:hover{border-color:var(--ink);background:var(--band1)}
 small,.note,.sub{color:var(--muted);font-size:13px}
 .nextStep{display:flex;gap:14px;width:100%;align-items:center;margin-bottom:18px}
-.nextStep b{color:var(--s1);white-space:nowrap}
+.nextStep b{color:var(--accent);white-space:nowrap}
 .nextStep span{flex:1}
 .veil{min-height:85dvh;display:grid;place-items:center}
 .wizard{width:min(480px,100%);padding:28px;min-width:0}

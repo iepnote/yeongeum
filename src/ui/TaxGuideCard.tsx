@@ -25,8 +25,8 @@ export function TaxGuideCard() {
   }, [holdings, retirement, incomeSources, teacher, financialIncomeAnnual, propertyTaxBase])
 
   return (
-    <div className="card" style={{ borderColor: 'var(--s1)' }}>
-      <h2 style={{ color: 'var(--s1)' }}>
+    <div className="card" style={{ borderColor: 'var(--border)' }}>
+      <h2 style={{ color: 'var(--accent)' }}>
         분리과세 활용 가이드
         <span className="hint">수령기 과세 트랙 요약 — 종합과세에 합산되지 않는 재원을 아는 것이 절세 설계의 핵심</span>
       </h2>

@@ -14,8 +14,8 @@ const RULES = rulesJson as unknown as Rules
 
 const SEV_STYLE: Record<Severity, { label: string; color: string }> = {
   crit: { label: '경고', color: 'var(--crit)' },
-  warn: { label: '주의', color: 'var(--s4)' },
-  info: { label: '참고', color: 'var(--s1)' },
+  warn: { label: '주의', color: 'var(--warn)' },
+  info: { label: '참고', color: 'var(--ink2)' },
   ok: { label: '양호', color: 'var(--good)' },
 }
 
@@ -212,7 +212,7 @@ export function ReportCard() {
             <span style={{ color: 'var(--muted)' }}>
               —{' '}
               {c.url ? (
-                <a href={c.url} target="_blank" rel="noreferrer" style={{ color: 'var(--s1)' }}>
+                <a href={c.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
                   {c.where}
                 </a>
               ) : (

@@ -81,7 +81,7 @@ export default function App() {
       <div className="wrap">
         {!onboarded ? <OnboardingWizard/> : <>
         <header className="topbar">
-          <h1 className="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#2658dc"/><path d="M23 7 18 18 9 25 14 14Z" fill="#a8ecde"/><path d="M23 7 18 18 14 14Z" fill="white"/></svg>연금나침반</h1>
+          <h1 className="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="var(--btn)"/><path d="M23 7 18 18 9 25 14 14Z" fill="var(--meter)"/><path d="M23 7 18 18 14 14Z" fill="var(--on-btn)"/></svg>연금나침반</h1>
           <nav className="tabs main" aria-label="주요 메뉴">
             {MAIN_TABS.map((t,i)=><button key={t} aria-current={tab===i?'page':undefined} className={tab===i?'active':''} onClick={()=>navigate(i)}>{t}</button>)}
           </nav>
