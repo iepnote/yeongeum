@@ -323,6 +323,10 @@ export function ReportCard() {
         리포트 인쇄 (PDF)
       </button>
       <div className="note">
+        진단 가정 — 목표 월 {fmt만(retirement.targetMonthly)}({retirement.startAge}세 기준) · 공적 월 {fmt만(retirement.publicMonthly)} · 사적 연{' '}
+        {fmt만(retirement.privateAnnual)} · 주택 월 {fmt만(retirement.housingMonthly)} · 비상자금 {retirement.reservePool.toLocaleString('ko-KR')}만
+      </div>
+      <div className="note">
         정보 제공용 규칙 기반 진단이며 투자자문·세무대리가 아닙니다. 실제 고지·부과액과 다를 수 있으며, 중요한 결정 전에는
         공단 조회와 전문가 상담을 우선하세요. (룰 기준연도 {RULES.year})
       </div>
